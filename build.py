@@ -5,6 +5,7 @@
     python3 rig.py                         -> rig.svg (Figure 8, the test rig)
     python3 validation.py                  -> validation.json, validation.svg (Figure 7)
     python3 machine.py; python3 machine_pid.py   -> machine.json, machine_space.svg, machine_pid.svg
+    python3 reaction.py                    -> reaction.json, reaction.svg (Figure 17)
     python3 cad/rig_cad.py; cad/drawings.py; cad/module_cad.py; cad/module_section.py  -> cad/*.step, cad/*.svg
     python3 build.py                       -> index.html, a complete page for GitHub Pages
     python3 build.py --artifact OUT URL    -> page body only, with the home link pointing to URL
@@ -104,7 +105,8 @@ def build(home, full):
     page = (here / 'template.html').read_text(encoding='utf-8')
     svg = lambda name: (here / name).read_text(encoding='utf-8').strip()
     for mark, name in (('<!--RIG-->', 'rig.svg'), ('<!--VALIDATION-->', 'validation.svg'),
-                       ('<!--MACHINE_PID-->', 'machine_pid.svg'), ('<!--MACHINE_SPACE-->', 'machine_space.svg')):
+                       ('<!--MACHINE_PID-->', 'machine_pid.svg'), ('<!--MACHINE_SPACE-->', 'machine_space.svg'),
+                       ('<!--REACTION-->', 'reaction.svg')):
         assert page.count(mark) == 1, f'placeholder {mark} missing'
         page = page.replace(mark, svg(name))
     for name in re.findall(r'<!--CAD:([a-z_]+)-->', page):
@@ -124,6 +126,10 @@ def build(home, full):
     machine = json.loads((here / 'machine.json').read_text(encoding='utf-8'))
     machine.pop('search', None)
     page = page.replace('/*MACHINE*/', json.dumps(machine, ensure_ascii=False))
+    reaction = json.loads((here / 'reaction.json').read_text(encoding='utf-8'))
+    for case in reaction.values():                       # the curves are in the figure already
+        case.pop('curve'), case.pop('profile')
+    page = page.replace('/*REACTION*/', json.dumps(reaction, ensure_ascii=False))
     if not home.startswith('http'):
         page = page.replace('href="/*HOME*/" target="_blank" rel="noopener"', f'href="{home}"')
     page = page.replace('/*HOME*/', home)

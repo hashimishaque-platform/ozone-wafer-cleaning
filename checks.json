@@ -114,7 +114,7 @@
  {
   "group": "Strip rate",
   "label": "Strip rate at 60 ppm divided by that at 30 ppm",
-  "expected": "about 2 (transport-limited)",
+  "expected": "about 2 (linear in ozone)",
   "model": "2.000",
   "source": "Chen (2002); Gottschalk and Schweckendiek (2004)"
  },

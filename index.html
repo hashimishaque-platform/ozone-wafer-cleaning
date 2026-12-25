@@ -218,7 +218,8 @@ used.
 <a href="#chemistry">chemistry</a>, <a href="#engineering">engineering</a>, <a href="#process">process</a>,
 <a href="#calibration">calibration</a>, <a href="#validation">validation</a>, <a href="#inputs">inputs checked</a>,
 <a href="#recent">recent work</a>, <a href="#rig">test rig</a>, <a href="#mechanical">mechanical design</a>,
-<a href="#choices">design choices</a>, <a href="#machine">a closed-loop machine</a>, <a href="#checking">checks</a>,
+<a href="#choices">design choices</a>, <a href="#machine">a closed-loop machine</a>,
+<a href="#reaction">instant or slow reaction</a>, <a href="#checking">checks</a>,
 <a href="#limitations">limitations</a>, <a href="#references">references</a>.</p>
 
 <hr>
@@ -285,6 +286,10 @@ used.
         <table class="form">
           <tr><td><label for="thk">Thickness</label></td><td><input id="thk" type="number" step="0.1"></td><td>µm</td></tr>
           <tr><td><label for="dem">Ozone demand</label></td><td><input id="dem" type="number" step="0.1"></td><td>g O₃ per g</td></tr>
+          <tr><td colspan="3"><label for="kin">Reaction at the resist</label><br><select id="kin" class="wide">
+            <option value="instant">instant: all ozone that arrives reacts</option>
+            <option value="slow">slow: an example, not a measurement</option>
+          </select></td></tr>
           <tr><td><label for="meas">Your measured mean rate</label></td><td><input id="meas" type="number" step="10"></td><td>nm/min</td></tr>
           <tr><td></td><td colspan="2"><button type="button" id="fit">Calibrate to this rate</button></td></tr>
         </table>
@@ -425,9 +430,19 @@ The ozone diffusivity is 1.1 × 10⁻⁶ exp(−1896 K/T) m²/s (Johnson and Dav
 1.9 × 10⁻⁹ m²/s at 25 °C.
 </p>
 <p>
-At the resist the default assumes every ozone molecule that arrives reacts: published work finds
+At the resist two steps follow each other: ozone crosses the water, then it reacts. In steady state
+both pass on the same flux N (mol m⁻² s⁻¹):
+</p>
+<p class="eq">N = k<sub>L</sub>(c<sub>bulk</sub> − c<sub>s</sub>) = k<sub>s</sub>c<sub>s</sub>, &nbsp; Da = k<sub>s</sub> / k<sub>L</sub></p>
+<p>
+Here c<sub>bulk</sub> is the ozone in the bulk of the film and c<sub>s</sub> the ozone at the surface of the
+resist (mol/m³), k<sub>L</sub> is the transfer coefficient of the film and k<sub>s</sub> the rate constant of the
+reaction (both in m/s). The Damköhler number Da says which step sets the pace: the transport when it is
+far above 1, the reaction when it is far below. The default is an instant reaction, so every ozone
+molecule that arrives reacts and c<sub>s</sub> is zero: published work finds
 the strip rate limited by ozone transport, rising with concentration, spin speed and agitation
-(Gottschalk and Schweckendiek 2004; Chen 2002). At the free surface the water is in equilibrium
+(Gottschalk and Schweckendiek 2004; Chen 2002). Whether that holds is open, so
+<a href="#reaction">a later section</a> sets a slow reaction beside it. At the free surface the water is in equilibrium
 with the gas above it. Faster spinning thins the film and both boundary layers, so more ozone
 reaches the resist, but more also escapes.
 </p>
@@ -1008,9 +1023,9 @@ Solubility should agree with Henry's law within about 20 %, the scatter of the p
 measurements. In stage 3 only one number is fitted, the yield, and only at the centre point; the
 model then has to predict the other runs. A fair target is the mean strip rate within about 20 %
 and the same order of the effects. If the mean is right but the profile is not, the film flow or
-the gas exchange is at fault. If twice the ozone does not give twice the rate, the resist is not
-transport-limited, and a surface rate constant has to be fitted as well (the Python package has
-one).
+the gas exchange is at fault. If spin helps less than predicted and temperature more, the reaction at the
+resist takes time, and its rate constant has to be fitted as well (<a href="#reaction">instant or slow
+reaction</a>). Twice the ozone gives twice the rate either way, so that run cannot show it.
 </p>
 <p>
 Stage 3 is a two-level design in five factors. Sixteen runs, half of the full design (resolution
@@ -2617,6 +2632,101 @@ what this design adds. This is not a patent search; one would be needed before a
 <h3>Assumptions</h3>
 <div class="scroll"><table class="data l" id="machine-assumptions" aria-label="Assumptions of the machine"></table></div>
 
+<h2 id="reaction">Instant or slow: the reaction at the resist</h2>
+<div class="text">
+<p>
+The machine above assumes that the resist takes ozone as fast as it arrives. The published strip rates at
+room temperature fit that, but they fit a slower reaction just as well. The table sets the two side by side
+on the machine. <b>The slow case is an example, not a measurement:</b> no source found gives the rate constant
+k<sub>s</sub>, so 2 × 10⁻⁴ m/s at 25 °C is taken because it is about as large as the transfer coefficient of the
+film. Its activation energy is published: 48.5 kJ/mol for aqueous ozone and an i-line resist (Lee, Park and Lim
+2008, from the abstract), against 15.8 kJ/mol for ozone diffusing in water (Johnson and Davis 1996). Both cases
+strip at the same mean rate at the settings of Abe et al. (2003).
+</p>
+</div>
+<div class="scroll"><table class="data" id="reaction-table" aria-label="Instant and slow reaction side by side"></table></div>
+<div class="fig"><svg id="fig17" class="plot" viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The machine with an instant and with a slow reaction at the resist" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+<rect x="0" y="0" width="640" height="330" fill="#ffffff"/>
+<text x="12.0" y="18.0" font-size="13" text-anchor="start" font-weight="bold">(a) Strip rate across the wafer</text>
+<rect x="56" y="34" width="250" height="212" fill="none" stroke="#000000" stroke-width="1"/>
+<line x1="56.0" y1="246.0" x2="56.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="56.0" y="261.0" font-size="12" text-anchor="middle">0</text>
+<line x1="139.3" y1="246.0" x2="139.3" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="139.3" y="261.0" font-size="12" text-anchor="middle">50</text>
+<line x1="222.7" y1="246.0" x2="222.7" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="222.7" y="261.0" font-size="12" text-anchor="middle">100</text>
+<line x1="306.0" y1="246.0" x2="306.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="306.0" y="261.0" font-size="12" text-anchor="middle">150</text>
+<line x1="56.0" y1="246.0" x2="61.0" y2="246.0" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="250.0" font-size="12" text-anchor="end">0</text>
+<line x1="56.0" y1="178.2" x2="61.0" y2="178.2" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="182.2" font-size="12" text-anchor="end">400</text>
+<line x1="56.0" y1="110.3" x2="61.0" y2="110.3" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="114.3" font-size="12" text-anchor="end">800</text>
+<line x1="56.0" y1="42.5" x2="61.0" y2="42.5" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="46.5" font-size="12" text-anchor="end">1200</text>
+<text x="181.0" y="278.0" font-size="12" text-anchor="middle">distance from the centre (mm)</text>
+<text x="18" y="140.0" font-size="12" text-anchor="middle" transform="rotate(-90 18 140.0)">nm/min</text>
+<path d="M72.8,47.9 L73.8,51.9 L74.7,55.5 L75.8,58.9 L76.8,62.1 L78.0,65.1 L79.1,67.8 L80.4,70.5 L81.6,72.9 L82.9,75.3 L84.3,77.6 L85.7,79.7 L87.2,81.8 L88.7,83.8 L90.3,85.7 L91.9,87.5 L93.5,89.3 L95.2,91.0 L97.0,92.7 L98.8,94.3 L100.6,95.9 L102.5,97.4 L104.5,98.9 L106.5,100.4 L108.5,101.8 L110.6,103.1 L112.7,104.5 L114.9,105.8 L117.2,107.0 L119.4,108.3 L121.8,109.5 L124.1,110.7 L126.6,111.8 L129.1,113.0 L131.6,114.1 L134.2,115.2 L136.8,116.2 L139.4,117.3 L142.2,118.3 L144.9,119.3 L147.7,120.3 L150.6,121.3 L153.5,122.2 L156.5,123.1 L159.5,124.0 L162.5,124.9 L165.7,125.8 L168.8,126.7 L172.0,127.6 L175.3,128.4 L178.6,129.2 L181.9,130.0 L185.3,130.9 L188.7,131.6 L192.2,132.4 L195.8,133.2 L199.4,134.0 L203.0,134.8 L206.7,135.6 L210.4,136.4 L214.2,137.2 L218.0,138.0 L221.9,138.9 L225.8,139.9 L229.8,140.9 L233.8,141.9 L237.9,143.0 L242.0,144.2 L246.2,145.5 L250.4,146.9 L254.7,148.4 L259.0,150.0 L263.4,151.7 L267.8,153.5 L272.2,155.3 L276.7,157.3 L281.3,159.4 L285.9,161.6 L290.5,163.8 L295.2,166.2 L300.0,168.5 L304.8,171.0" fill="none" stroke="#cc0000" stroke-width="1.8"/>
+<path d="M72.8,94.4 L73.8,96.3 L74.7,98.0 L75.8,99.7 L76.8,101.2 L78.0,102.6 L79.1,104.0 L80.4,105.3 L81.6,106.6 L82.9,107.8 L84.3,108.9 L85.7,110.0 L87.2,111.1 L88.7,112.1 L90.3,113.1 L91.9,114.0 L93.5,115.0 L95.2,115.9 L97.0,116.8 L98.8,117.6 L100.6,118.5 L102.5,119.3 L104.5,120.1 L106.5,120.9 L108.5,121.6 L110.6,122.4 L112.7,123.1 L114.9,123.8 L117.2,124.6 L119.4,125.2 L121.8,125.9 L124.1,126.6 L126.6,127.3 L129.1,127.9 L131.6,128.5 L134.2,129.2 L136.8,129.8 L139.4,130.4 L142.2,131.0 L144.9,131.6 L147.7,132.2 L150.6,132.7 L153.5,133.3 L156.5,133.9 L159.5,134.4 L162.5,135.0 L165.7,135.5 L168.8,136.0 L172.0,136.5 L175.3,137.1 L178.6,137.6 L181.9,138.1 L185.3,138.6 L188.7,139.1 L192.2,139.6 L195.8,140.1 L199.4,140.6 L203.0,141.1 L206.7,141.6 L210.4,142.1 L214.2,142.6 L218.0,143.1 L221.9,143.7 L225.8,144.3 L229.8,145.0 L233.8,145.7 L237.9,146.4 L242.0,147.2 L246.2,148.1 L250.4,149.1 L254.7,150.1 L259.0,151.3 L263.4,152.5 L267.8,153.8 L272.2,155.2 L276.7,156.6 L281.3,158.2 L285.9,159.9 L290.5,161.6 L295.2,163.4 L300.0,165.3 L304.8,167.3" fill="none" stroke="#0000cc" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="332.0" y="18.0" font-size="13" text-anchor="start" font-weight="bold">(b) Time to clear 1 µm</text>
+<rect x="376" y="34" width="250" height="212" fill="none" stroke="#000000" stroke-width="1"/>
+<line x1="376.0" y1="246.0" x2="376.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="376.0" y="261.0" font-size="12" text-anchor="middle">10</text>
+<line x1="426.0" y1="246.0" x2="426.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="426.0" y="261.0" font-size="12" text-anchor="middle">20</text>
+<line x1="476.0" y1="246.0" x2="476.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="476.0" y="261.0" font-size="12" text-anchor="middle">30</text>
+<line x1="526.0" y1="246.0" x2="526.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="526.0" y="261.0" font-size="12" text-anchor="middle">40</text>
+<line x1="576.0" y1="246.0" x2="576.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="576.0" y="261.0" font-size="12" text-anchor="middle">50</text>
+<line x1="626.0" y1="246.0" x2="626.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="626.0" y="261.0" font-size="12" text-anchor="middle">60</text>
+<line x1="376.0" y1="246.0" x2="381.0" y2="246.0" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="250.0" font-size="12" text-anchor="end">0</text>
+<line x1="376.0" y1="197.8" x2="381.0" y2="197.8" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="201.8" font-size="12" text-anchor="end">1</text>
+<line x1="376.0" y1="149.6" x2="381.0" y2="149.6" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="153.6" font-size="12" text-anchor="end">2</text>
+<line x1="376.0" y1="101.5" x2="381.0" y2="101.5" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="105.5" font-size="12" text-anchor="end">3</text>
+<line x1="376.0" y1="53.3" x2="381.0" y2="53.3" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="57.3" font-size="12" text-anchor="end">4</text>
+<text x="501.0" y="278.0" font-size="12" text-anchor="middle">process temperature (°C)</text>
+<text x="338" y="140.0" font-size="12" text-anchor="middle" transform="rotate(-90 338 140.0)">min</text>
+<rect x="500.6" y="34" width="125.4" height="212" fill="#eeeeee"/>
+<text x="621.0" y="222.0" font-size="11" text-anchor="end" fill="#555555">over 2 times saturated:</text>
+<text x="621.0" y="236.0" font-size="11" text-anchor="end" fill="#555555">bubbles likely</text>
+<path d="M376.0,115.6 L388.5,120.6 L401.0,124.7 L413.5,128.2 L426.0,131.0 L438.5,133.2 L451.0,134.8 L463.5,135.8 L476.0,136.2 L488.5,136.1 L501.0,135.4 L513.5,134.1 L526.0,132.3 L538.5,129.9 L551.0,126.8 L563.5,123.1 L576.0,118.7 L588.5,113.5 L601.0,107.4 L613.5,100.5 L626.0,92.5" fill="none" stroke="#cc0000" stroke-width="1.8"/>
+<circle cx="476.0" cy="136.2" r="4" fill="#cc0000"/>
+<path d="M376.0,54.9 L388.5,74.3 L401.0,90.4 L413.5,103.7 L426.0,114.6 L438.5,123.6 L451.0,130.9 L463.5,136.9 L476.0,141.6 L488.5,145.2 L501.0,147.9 L513.5,149.7 L526.0,150.8 L538.5,151.1 L551.0,150.7 L563.5,149.7 L576.0,147.9 L588.5,145.4 L601.0,142.2 L613.5,138.2 L626.0,133.5" fill="none" stroke="#0000cc" stroke-width="1.8" stroke-dasharray="7 4"/>
+<circle cx="538.5" cy="151.1" r="4" fill="#0000cc"/>
+<line x1="56.0" y1="300.0" x2="86.0" y2="300.0" stroke="#cc0000" stroke-width="1.8"/>
+<text x="92.0" y="304.0" font-size="12" text-anchor="start">instant reaction, the default of the model</text>
+<line x1="330.0" y1="300.0" x2="360.0" y2="300.0" stroke="#0000cc" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="366.0" y="304.0" font-size="12" text-anchor="start">slow reaction: an example, not a measurement</text>
+<text x="56.0" y="320.0" font-size="12" text-anchor="start" fill="#555555">dots: the shortest time of each</text>
+</svg></div>
+<p class="caption text"><b>Figure 17.</b> The machine with an instant reaction at the resist (red) and with the slow
+example (blue, dashed). (a) Strip rate from 10 mm to the edge of a 300 mm wafer at the design point. (b) Time to
+clear 1 µm against the process temperature, with the other settings kept; in the grey range the water at the nozzle
+is more than twice saturated.</p>
+<div class="text">
+<p>
+The time to clear hardly moves, but the way to shorten it does. If the reaction is instant, a thinner film is what
+helps, and the water should stay near 30 °C. If it is slow, a faster spin and the cover help less and warmer water helps
+more, until the bubble limit stops it. The heated wafer of the NEC patent strips 2 and 3 times faster; the slow
+case comes closer to that, but the patent heats the wafer under cold water, which the model cannot follow.
+</p>
+<p>
+A small coupon can tell the two apart before any machine is built. On a disc that turns in a bath of ozone water
+the transfer coefficient is known and rises with the root of the speed (Levich 1962). From 100 to 2000 rpm an
+instant reaction strips 4.5 times faster, the slow example <span id="coupon-slow"></span> times, and a very slow
+one no faster at all.
+</p>
+</div>
+
 <h2 id="checking">Checks</h2>
 <p class="text">The Python version of this model (in the repository) runs the same checks as tests.</p>
 <div class="scroll"><table class="data" id="checks" aria-label="Checks"></table></div>
@@ -2629,8 +2739,9 @@ and the zone under the nozzle (r &lt; 10 mm) is not modelled.</li>
 <li>The nozzle is fixed at the centre; swinging nozzles, sprays and immersion are not modelled.</li>
 <li>The decay law covers pH 2 to 8 and about 10 to 70 °C; organic acids from the resist, which
 can scavenge radicals, are ignored.</li>
-<li>One calibrated yield describes the resist; implanted or hard-baked resists strip differently,
-and no surface reaction limit is applied by default.</li>
+<li>One calibrated yield describes the resist; implanted or hard-baked resists strip differently.</li>
+<li>The reaction at the resist is taken as instant. A slower one fits the published rates as well and would
+move the best temperature (Figure 17); its rate constant has not been measured.</li>
 <li>The contactor efficiency is set by hand; bubble formation in supersaturated water is flagged
 but not modelled.</li>
 <li>UV-assisted ozone and peroxide chemistry is not included.</li>
@@ -2671,8 +2782,10 @@ nozzles is in the Python package only.</li>
 <li>Kawaguchi, M. N., Zhu, J., Fischer, C., Man, X., Bandarapu, B. and Kon, S. (2017). Thermally activated gas-phase chemical reactions in a single-wafer wet clean process. 232nd ECS Meeting, National Harbor.</li>
 <li>Kell, G. S. (1975). Density, thermal expansivity, and compressibility of liquid water from 0 to 150 °C. J. Chem. Eng. Data 20, 97-105.</li>
 <li>Kestin, J., Sokolov, M. and Wakeham, W. A. (1978). Viscosity of liquid water in the range −8 °C to 150 °C. J. Phys. Chem. Ref. Data 7, 941-948.</li>
+<li>Lee, J., Park, K. and Lim, S. (2008). Improvement of photoresist removal efficiency in ozonated water cleaning system. J. Ind. Eng. Chem. 14, 100-104. Used from the abstract.</li>
 <li>Lesko, T. M. (2004). Chemical effects of acoustic cavitation. PhD thesis, California Institute of Technology, chapter 5, table 1.</li>
 <li>Levanov, A. V., Isaikina, O. Ya., Tyutyunnik, A. N., Antipenko, E. E. and Lunin, V. V. (2016). Molar absorption coefficient of ozone in aqueous solutions. J. Anal. Chem. 71, 549-553.</li>
+<li>Levich, V. G. (1962). Physicochemical Hydrodynamics. Prentice-Hall.</li>
 <li>Light, T. S., Licht, S., Bevilacqua, A. C. and Morash, K. R. (2005). The fundamental conductivity and resistivity of water. Electrochem. Solid-State Lett. 8, E16-E19.</li>
 <li>Linde. OZORA oxygen recovery unit, white paper.</li>
 <li>Liou, H.-T. Ozone on-line injection, reuse, and destruction system. US Patent 7,501,055 B2 (priority 2004).</li>
@@ -2938,7 +3051,8 @@ function defaultProcess() {
     n_layers: 48, n_steps: 400,
   };
 }
-// rate constant at the resist surface (m/s): Infinity = transport-limited (default), 0 = inert surface (bare wafer)
+// k_s, rate constant at the resist surface (m/s): Infinity = instant reaction (default), 0 = no reaction (bare wafer).
+// Two steps in series at the resist: k_L (c_bulk - c_s) = k_s c_s, with Da = k_s / k_L (see dio3/resist.py).
 function wallRate(resist, T) {
   const k = resist.k_wall_ref === undefined || resist.k_wall_ref === null ? Infinity : resist.k_wall_ref;
   if (!isFinite(k) || k === 0) return k;
@@ -2957,9 +3071,13 @@ function simulate(p, profileRadii) {
     sup.supersaturation = sup.c_nozzle / sup.c_sat_nozzle;
   }
   const cSurf = equilibriumOzone(p.T, ambientMoleFraction(p), P_ATM);
-  const nu = kinematicViscosity(p.T), D = ozoneDiffusivity(p.T);
+  const nu = kinematicViscosity(p.T), D = ozoneDiffusivity(p.T), kS = wallRate(p.resist, p.T);
   const fr = solveFilm({ Q, omega, R, c_in: sup.c_nozzle, nu, D: D * p.enhancement, k1: k1(p.T), k2: k2(p.pH, p.T),
-    c_surface: cSurf, k_wall: wallRate(p.resist, p.T), n_layers: p.n_layers, n_steps: p.n_steps }, (profileRadii || []).filter((x) => x < R));
+    c_surface: cSurf, k_wall: kS, n_layers: p.n_layers, n_steps: p.n_steps }, (profileRadii || []).filter((x) => x < R));
+  // ozone at the resist, and the transfer coefficient of the film (undefined on a bare wafer)
+  const cResist = fr.wall_flux.map((f) => (kS === 0 ? NaN : f / kS));
+  const kL = fr.wall_flux.map((f, i) => f / (fr.c_mean[i] - cResist[i]));
+  const kLmid = interp(R / 2, fr.r, kL);
   const rate = fr.wall_flux.map((f) => p.resist.yield_m3_per_mol * f);
   const mean = areaAverage(fr.r, rate, R_MIN);
   let mx = -Infinity, mn = Infinity;
@@ -2970,6 +3088,7 @@ function simulate(p, profileRadii) {
     supply: sup, film: fr, c_surface: cSurf, nu, D,
     half_life_nozzle: sup.c_nozzle > 0 ? halfLife(sup.c_nozzle, p.pH, p.T) : Infinity,
     strip_rate: rate, strip_mean: mean, strip_max: mx, strip_min: mn,
+    c_resist: cResist, k_L: kL, k_L_mid: kLmid, damkohler_mid: kS / kLmid,
     nonuniformity: mean > 0 ? (mx - mn) / (2 * mean) : NaN,
     time_to_clear: tClear, budget: fr.budget,
     ozone_per_wafer_g: isFinite(tClear) ? Q * sup.c_nozzle * M_O3 * 1e3 * tClear : Infinity,
@@ -2994,16 +3113,17 @@ function sweep(p, temps, rpms) {
   }
   return { mean, nonu, sat };
 }
-// resist yield from one measured mean strip rate at the given settings
+// resist yield from one measured mean strip rate at the given settings and speed of the reaction
 function impliedYield(rateNmMin, p) {
-  const r = simulate(withChanges(p, { resist: { yield_m3_per_mol: 1.0, density: p.resist.density } }));
+  const r = simulate(withChanges(p, { resist: Object.assign({}, p.resist, { yield_m3_per_mol: 1.0 }) }));
   return rateNmMin * 1e-9 / 60 / r.strip_mean;
 }
 
-const CHECKS = [{"group": "Properties of water and ozone", "label": "Density of water at 25 °C and 80 °C (kg/m³)", "expected": "997.05 and 971.79", "model": "997.04 and 971.80", "source": "CRC Handbook; model: Kell (1975)"}, {"group": "Properties of water and ozone", "label": "Viscosity of water at 25 °C and 80 °C (mPa s)", "expected": "0.890 and 0.354", "model": "0.890 and 0.355", "source": "CRC Handbook; model: Kestin, Sokolov and Wakeham (1978)"}, {"group": "Properties of water and ozone", "label": "Ozone water from 9 wt % ozone gas at 1 atm and 25 °C (mg/L)", "expected": "10 to 30 typical", "model": "30.1", "source": "Abe et al. (2003); model: Henry's law, Burkholder et al. (2019)"}, {"group": "Properties of water and ozone", "label": "Ozone solubility at 5 °C divided by that at 25 °C", "expected": "1.85 (120 and 65 ppm)", "model": "1.96", "source": "NEC patent US 6,559,064, Fig. 6"}, {"group": "Properties of water and ozone", "label": "Ozone diffusivity at 60 °C (10⁻⁹ m²/s)", "expected": "4.05 by Stokes-Einstein from 25 °C", "model": "3.71", "source": "Johnson and Davis (1996) correlation"}, {"group": "Properties of water and ozone", "label": "pH of ultrapure water in contact with air (420 ppm CO₂)", "expected": "about 5.6", "model": "5.60", "source": "De Smedt et al. (2002)"}, {"group": "Properties of water and ozone", "label": "Resistivity of ultrapure water at 25 °C (MΩ cm)", "expected": "18.19", "model": "18.23", "source": "Light et al. (2005); model: limiting ionic conductivities"}, {"group": "Ozone decomposition", "label": "Half-life at pH 2.5, room temperature, 10 mg/L (h)", "expected": "3 to 4", "model": "3.1", "source": "De Smedt et al. (2002), pH 1.8 to 3"}, {"group": "Ozone decomposition", "label": "Half-life at pH 6, 20 °C, 10 mg/L (min): rate law and radical mechanism with air-level carbonate", "expected": "32.3 (rate law, Ershov and Morozov 2009)", "model": "37.6 (mechanism)", "source": "Mechanism: Staehelin, Hoigné and Bühler; constants as compiled by Lesko (2004)"}, {"group": "Ozone decomposition", "label": "Half-life at pH 7, 20 °C, 10 mg/L (min): rate law and radical mechanism with air-level carbonate", "expected": "11.6 (rate law, Ershov and Morozov 2009)", "model": "7.4 (mechanism)", "source": "Mechanism: Staehelin, Hoigné and Bühler; constants as compiled by Lesko (2004)"}, {"group": "Film on the spinning wafer", "label": "Film thickness at r = 75 mm, 1.5 L/min, 500 rpm, 25 °C (µm)", "expected": "88.5", "model": "88.4", "source": "Lepehin and Riabchuk (1975) correlation, in Bhatelia et al. (2009)"}, {"group": "Film on the spinning wafer", "label": "Well-mixed film with first-order decay (k = 0.02 s⁻¹): ozone left at the edge", "expected": "0.995337 (exact)", "model": "0.995335", "source": "Exact solution c = c₀ exp(−k τ)"}, {"group": "Film on the spinning wafer", "label": "Mean ozone flux to the resist, normal grid against 4 times finer grid", "expected": "same", "model": "−0.1 %", "source": "Grid convergence"}, {"group": "Film on the spinning wafer", "label": "Ozone balance on the wafer (in = to resist + to gas + decomposed + off the edge)", "expected": "0", "model": "5e-16", "source": "Conservation"}, {"group": "Strip rate", "label": "Mean strip rate at 100, 500 and 1000 rpm, 30 ppm, 25 °C (nm/min)", "expected": "rises with spin speed", "model": "51, 102, 133", "source": "Dussault, Fittkau and Gottschalk: rpm is a large factor"}, {"group": "Strip rate", "label": "Mean strip rate at 10, 25 and 60 °C with the same 30 ppm (nm/min)", "expected": "rises with temperature", "model": "76, 102, 159", "source": "Gottschalk and Schweckendiek (2004)"}, {"group": "Strip rate", "label": "Strip rate at 60 ppm divided by that at 30 ppm", "expected": "about 2 (transport-limited)", "model": "2.000", "source": "Chen (2002); Gottschalk and Schweckendiek (2004)"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by Abe et al. 2003", "expected": "1.0 (default)", "model": "0.76", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by NEC US 6,559,064 (500 rpm, 1.5 L/min assumed)", "expected": "1.0 (default)", "model": "1.27", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by NEC US 6,559,064 (1000 rpm, 1.0 L/min assumed)", "expected": "1.0 (default)", "model": "1.62", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by NEC US 6,559,064 (300 rpm, 2.0 L/min assumed)", "expected": "1.0 (default)", "model": "1.05", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by Dussault et al. 2014 (megasonic gain taken out)", "expected": "1.0 (default)", "model": "0.83", "source": "Calibration: see the text"}];
+const CHECKS = [{"group": "Properties of water and ozone", "label": "Density of water at 25 °C and 80 °C (kg/m³)", "expected": "997.05 and 971.79", "model": "997.04 and 971.80", "source": "CRC Handbook; model: Kell (1975)"}, {"group": "Properties of water and ozone", "label": "Viscosity of water at 25 °C and 80 °C (mPa s)", "expected": "0.890 and 0.354", "model": "0.890 and 0.355", "source": "CRC Handbook; model: Kestin, Sokolov and Wakeham (1978)"}, {"group": "Properties of water and ozone", "label": "Ozone water from 9 wt % ozone gas at 1 atm and 25 °C (mg/L)", "expected": "10 to 30 typical", "model": "30.1", "source": "Abe et al. (2003); model: Henry's law, Burkholder et al. (2019)"}, {"group": "Properties of water and ozone", "label": "Ozone solubility at 5 °C divided by that at 25 °C", "expected": "1.85 (120 and 65 ppm)", "model": "1.96", "source": "NEC patent US 6,559,064, Fig. 6"}, {"group": "Properties of water and ozone", "label": "Ozone diffusivity at 60 °C (10⁻⁹ m²/s)", "expected": "4.05 by Stokes-Einstein from 25 °C", "model": "3.71", "source": "Johnson and Davis (1996) correlation"}, {"group": "Properties of water and ozone", "label": "pH of ultrapure water in contact with air (420 ppm CO₂)", "expected": "about 5.6", "model": "5.60", "source": "De Smedt et al. (2002)"}, {"group": "Properties of water and ozone", "label": "Resistivity of ultrapure water at 25 °C (MΩ cm)", "expected": "18.19", "model": "18.23", "source": "Light et al. (2005); model: limiting ionic conductivities"}, {"group": "Ozone decomposition", "label": "Half-life at pH 2.5, room temperature, 10 mg/L (h)", "expected": "3 to 4", "model": "3.1", "source": "De Smedt et al. (2002), pH 1.8 to 3"}, {"group": "Ozone decomposition", "label": "Half-life at pH 6, 20 °C, 10 mg/L (min): rate law and radical mechanism with air-level carbonate", "expected": "32.3 (rate law, Ershov and Morozov 2009)", "model": "37.6 (mechanism)", "source": "Mechanism: Staehelin, Hoigné and Bühler; constants as compiled by Lesko (2004)"}, {"group": "Ozone decomposition", "label": "Half-life at pH 7, 20 °C, 10 mg/L (min): rate law and radical mechanism with air-level carbonate", "expected": "11.6 (rate law, Ershov and Morozov 2009)", "model": "7.4 (mechanism)", "source": "Mechanism: Staehelin, Hoigné and Bühler; constants as compiled by Lesko (2004)"}, {"group": "Film on the spinning wafer", "label": "Film thickness at r = 75 mm, 1.5 L/min, 500 rpm, 25 °C (µm)", "expected": "88.5", "model": "88.4", "source": "Lepehin and Riabchuk (1975) correlation, in Bhatelia et al. (2009)"}, {"group": "Film on the spinning wafer", "label": "Well-mixed film with first-order decay (k = 0.02 s⁻¹): ozone left at the edge", "expected": "0.995337 (exact)", "model": "0.995335", "source": "Exact solution c = c₀ exp(−k τ)"}, {"group": "Film on the spinning wafer", "label": "Mean ozone flux to the resist, normal grid against 4 times finer grid", "expected": "same", "model": "−0.1 %", "source": "Grid convergence"}, {"group": "Film on the spinning wafer", "label": "Ozone balance on the wafer (in = to resist + to gas + decomposed + off the edge)", "expected": "0", "model": "5e-16", "source": "Conservation"}, {"group": "Strip rate", "label": "Mean strip rate at 100, 500 and 1000 rpm, 30 ppm, 25 °C (nm/min)", "expected": "rises with spin speed", "model": "51, 102, 133", "source": "Dussault, Fittkau and Gottschalk: rpm is a large factor"}, {"group": "Strip rate", "label": "Mean strip rate at 10, 25 and 60 °C with the same 30 ppm (nm/min)", "expected": "rises with temperature", "model": "76, 102, 159", "source": "Gottschalk and Schweckendiek (2004)"}, {"group": "Strip rate", "label": "Strip rate at 60 ppm divided by that at 30 ppm", "expected": "about 2 (linear in ozone)", "model": "2.000", "source": "Chen (2002); Gottschalk and Schweckendiek (2004)"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by Abe et al. 2003", "expected": "1.0 (default)", "model": "0.76", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by NEC US 6,559,064 (500 rpm, 1.5 L/min assumed)", "expected": "1.0 (default)", "model": "1.27", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by NEC US 6,559,064 (1000 rpm, 1.0 L/min assumed)", "expected": "1.0 (default)", "model": "1.62", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by NEC US 6,559,064 (300 rpm, 2.0 L/min assumed)", "expected": "1.0 (default)", "model": "1.05", "source": "Calibration: see the text"}, {"group": "Strip rate", "label": "Ozone per gram of resist implied by Dussault et al. 2014 (megasonic gain taken out)", "expected": "1.0 (default)", "model": "0.83", "source": "Calibration: see the text"}];
 const MECH = {"pH": [3.0, 3.25, 3.5, 3.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.25, 5.5, 5.75, 6.0, 6.25, 6.5, 6.75, 7.0, 7.25, 7.5, 7.75, 8.0], "c0_mg_L": 10.0, "T_C": 20.0, "pure": [41572.61295421078, 23632.0523079297, 13535.844239586364, 7846.049162104789, 4627.967818189273, 2792.998975437603, 1730.228394212517, 1099.4543789954112, 713.429349312915, 469.78952688964523, 312.0261689634155, 207.99551328639845, 138.62385796140723, 92.10400907841117, 60.87325358072085, 39.97023718833018, 26.08887797955452, 17.00395508438468, 11.212538806954536, 7.70154866206087, 5.721173445903055], "air": [80177.54158570497, 57783.588577397735, 42605.037893152956, 31806.553999869997, 23905.89211112621, 18043.048124024714, 13661.261741646184, 10371.773075630523, 7891.3350988680495, 6008.690557865376, 4564.16292754148, 3437.114444154637, 2540.0329266521626, 1817.7056851836408, 1244.642294831755, 811.6987331287465, 506.7761735235215, 306.51949760330706, 182.1164749054921, 107.72847425160703, 64.30990731734062], "co2": [353128.3475742342, 268694.64918673655, 205589.06964657363, 158451.16103028657, 123321.38958101899, 97263.46941604571, 78098.05674406442, 64189.86470928267, 54230.60906827721, 46970.99247207545, 41042.81050548139, 35207.98001242391, 28830.539384206055, 22068.675797980908, 15659.765261113202, 10360.601570610193, 6490.384780933379, 3920.6932484968574, 2322.21749932476, 1367.9532398016154, 811.8252028276833], "h2o2": [529.8771624967713, 306.68813229910603, 181.14282504768025, 110.47661696212931, 70.63232668233688, 48.07291188769597, 35.18249922672113, 27.67809536775608, 23.139099018510798, 20.161859739458023, 17.882871526591536, 15.740846728357505, 13.407223970004774, 10.81792039829872, 8.180336618716751, 5.829825953098281, 4.005157994819732, 2.747662616256899, 1.9626257994013308, 1.5196804544739022, 1.3111277000440265], "ct_air": 1.6803619963426257e-05, "ct_co2": 0.00035690962541318146, "reactions": [["O3 + OH- -> HO2- + O2", 70.0], ["O3 + HO2- -> OH + O2- + O2", 2800000.0], ["H2O2 -> HO2- + H+", 0.079], ["HO2- + H+ -> H2O2", 50000000000.0], ["O3 + OH -> HO2 + O2", 110000000.0], ["H2O2 + OH -> HO2 + H2O", 27000000.0], ["HO2- + OH -> HO2 + OH-", 7500000000.0], ["HO2 -> O2- + H+", 790000.0], ["O2- + H+ -> HO2", 50000000000.0], ["O3 + O2- -> O3- + O2", 1600000000.0], ["HO3 -> O3- + H+", 330.0], ["O3- + H+ -> HO3", 52000000000.0], ["HO3 -> OH + O2", 110000.0], ["OH + HCO3- -> CO3- + H2O", 12000000.0], ["OH + CO3(2-) -> CO3- + OH-", 390000000.0], ["CO3- + HO2- -> CO3(2-) + HO2", 30000000.0], ["CO3- + H2O2 -> HCO3- + HO2", 430000.0], ["OH + OH -> H2O2", 5500000000.0], ["OH + O2- -> O2 + OH-", 11000000000.0], ["HO2 + HO2 -> H2O2 + O2", 980000.0], ["OH + HO2 -> H2O + O2", 37000000000.0], ["HO2 + O2- (+H2O) -> H2O2 + O2 + OH-", 97000000.0], ["CO3- + CO3- -> products", 20000000.0], ["CO3- + O3- -> CO3(2-) + O3", 60000000.0], ["CO3- + O3 -> products", 100000.0], ["CO3- + HO3 -> HCO3- + O3", 100000000.0]]};
 const VALID = {"inputs": [{"item": "Ozone solubility (Henry's law)", "value": "1.0 × 10⁻⁴ mol m⁻³ Pa⁻¹ at 25 °C, 2800 K", "source": "Burkholder et al. (2019), JPL evaluation 19-5; listed by Sander (2023)", "checked": "9 measurements since 1950 in Sander (2023)", "result": "model/measured median 0.91 (0.69 to 1.09); 8 of 9 within 20 %. Measured temperature coefficients have a median of 2300 K, so the model leans high below 25 °C and low above."}, {"item": "CO₂ solubility", "value": "3.4 × 10⁻⁴ mol m⁻³ Pa⁻¹, 2300 K", "source": "Burkholder et al. (2019)", "checked": "Sander (2023)", "result": "same value"}, {"item": "Carbonate and water constants", "value": "pKa 6.35 and 10.33, pKw 14.00 at 25 °C", "source": "Stumm and Morgan (1996)", "checked": "pH of water in contact with air; resistivity of pure water", "result": "pH 5.60 (about 5.6 expected); 18.23 MΩ cm against 18.19 (Light et al. 2005)"}, {"item": "Decay in acid (k₁)", "value": "half-life 3.5 h at 22 °C, 39.6 kJ/mol", "source": "De Smedt et al. (2002)", "checked": "De Smedt et al. (2002)", "result": "3.1 h at pH 2.5 and 10 mg/L (3 to 4 h reported)"}, {"item": "Decay near neutral (k₂)", "value": "log k = −2.66 + 0.49 pH at 19 °C, 76 kJ/mol", "source": "Ershov and Morozov (2009)", "checked": "Half-lives quoted by MKS (data sheet), ACM (US 12,334,367) and Sumco (US 7,678,200)", "result": "agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives 0.8 min against about 15 min. With CO₂ to pH 4.5 the model gives 13 min. The model's half-life falls 7.5 times from 15 to 35 °C, the quoted values 3.8 times. Open question; stage 1 of the test plan measures it."}, {"item": "Radical mechanism", "value": "26 reactions", "source": "Lesko (2004), two from Buxton et al. (1988)", "checked": "Staehelin and Hoigné (1982), Bühler et al. (1984), Buxton et al. (1988)", "result": "all within the published ranges except OH + HO₂ (3.7e+10; Buxton 6.6 × 10⁹, no effect on the half-life) and OH + HCO₃⁻ (1.2e+07; Buxton 8.5 × 10⁶, half-life at pH 7 8.4 → 6.6 min)"}, {"item": "Ozone diffusivity", "value": "1.1 × 10⁻⁶ exp(−1896/T) m²/s", "source": "Johnson and Davis (1996)", "checked": "Stokes-Einstein scaling with the viscosity", "result": "within 10 % from 25 to 60 °C"}, {"item": "Water density and viscosity", "value": "Kell (1975); Kestin et al. (1978)", "source": "as named", "checked": "CRC Handbook", "result": "within 0.02 % and 0.4 %"}, {"item": "Film thickness", "value": "h = (3νQ / 2πω²r²)^(1/3)", "source": "Emslie, Bonner and Peck (1958)", "checked": "Lepehin and Riabchuk correlation; direct simulation and experiments (Stafford et al. 2024)", "result": "same coefficient; the mean thickness follows it, but the film is wavy at these settings, with peaks up to twice the mean"}, {"item": "Transfer across the film", "value": "smooth laminar film, no waves", "source": "this model", "checked": "Aoune and Ramshaw (1999); Burns and Jachuck (2005); Zhao (2020)", "result": "measured gas-liquid and liquid-solid transfer on spinning discs is higher than the smooth-film value, so the model gives a lower bound; the fitted yield absorbs part of the difference"}, {"item": "Resist yield", "value": "1.0 g of ozone per g of resist", "source": "calibration, three sources", "checked": "leave one out (below)", "result": "each source predicted within a factor of 1.6 from the other two"}, {"item": "Dussault et al. calibration point", "value": "279 nm/min, megasonic gain 65 %", "source": "Solid State Phenomena 219, 187 (2014)", "checked": "the paper", "result": "corrected: 279 nm/min is for a negative resist with megasonics; the 65 % gain was measured on a positive resist; the water came through a radial manifold, not a centre nozzle"}, {"item": "Chemical oxide on silicon", "value": "0.5 to 1.2 nm, self-limiting", "source": "De Smedt et al. (2002)", "checked": "De Smedt et al. (2002)", "result": "as reported"}, {"item": "Ozone absorption near 260 nm", "value": "3000 L mol⁻¹ cm⁻¹", "source": "Levanov et al. (2016)", "checked": "Levanov et al. (2016)", "result": "2992 ± 71 measured; 3000 recommended"}, {"item": "Workplace limits", "value": "0.1 ppm (OSHA 8 h, NIOSH ceiling), 5 ppm IDLH", "source": "NIOSH Pocket Guide", "checked": "NIOSH Pocket Guide", "result": "as listed"}, {"item": "Generator gas", "value": "up to 300 g/Nm³", "source": "De Smedt et al. (2002)", "checked": "MKS SEMOZON data (2020s)", "result": "current generators exceed 400 g/Nm³"}]};
 const MACHINE = {"assumptions": {"generator_Wh_per_g": {"value": 12.0, "note": "about 10 to 20 times the theoretical 0.82 Wh/g for oxygen-fed corona generators (Oxidation Technologies); 12 Wh/g taken"}, "upw_Wh_per_L": {"value": 9.0, "note": "ultrapure water: 9.0 kWh/m3 (SEMI S23 model) to 18.1 kWh/m3 (IRDS energy-equivalent model), UPM 2022; the lower value taken"}, "upw_inlet_C": {"value": 20.0, "note": "ultrapure water supplied at 20 C"}, "heat_recovery": {"value": 0.6, "note": "counterflow PFA exchanger between the drain and the water to the heater; assumed"}, "oxygen_recovery": {"value": 0.6, "note": "oxygen recovered behind the destruct and fed back to the generator; at least 60 % in commercial units for ozone plants (Linde OZORA)"}, "chiller_COP": {"value": 3.0, "note": "assumed"}, "rinse_L": {"value": 0.75, "note": "rinse with ozone-free water, 30 s at 1.5 L/min, the same for every option"}, "open_exhaust_m3h": {"value": 100.0, "note": "open chamber, on the test rig and on the open tool; set, not calculated"}, "machine_exhaust_m3h": {"value": 10.0, "note": "enclosure purge of the closed module, plus the cover gas; set, not calculated"}, "spm_per_wafer_L": {"value": [0.45, 2.4], "note": "single-wafer SPM: about 0.45 L of H2O2 and 2.4 L of H2SO4 per wafer, from the savings ACM Research reports for 2000 wafers a day (852 L/day of H2O2 is 94 %, 1608 L/day of H2SO4 is 33 %); SPM 4:1 at 120 C"}}, "rig": {"settings": {"T_C": 25.0, "rpm": 500.0, "flow_lpm": 1.5, "gas_g_per_Nm3": 200.0, "gas_flow_Nlpm": 2.0, "ambient": "air"}, "footprint": {"time_to_clear_min": 8.08245308782758, "strip_mean_nm_min": 152.55887446601972, "nonuniformity": 0.49104894517967285, "water_L": 12.873679631741371, "ozone_g": 3.2329812351310325, "oxygen_NL": 16.16490617565516, "exhaust_m3": 13.4707551463793, "energy_kWh": {"generator": 0.03879577482157239, "heating": 0.07017670150323796, "chiller": 0.0, "ultrapure water": 0.11586311668567234}, "energy_total_kWh": 0.2248355930104827, "ozone_used_fraction": 0.026236775124210254, "c_nozzle_mg_L": 44.85867903340975, "supersaturation": 0.9876000314027796}, "budget_mol_s": {"in": 2.3364868866103667e-05, "resist": 4.5008563017465555e-06, "gas_exchange": -8.571319193806835e-06, "decomposed": 6.6287106166373125e-09, "edge": 1.028606465993364e-05, "closure": -1.6940658945086007e-21}, "time_followed_min": 7.218470859989312, "ozone_fates": {"not_dissolved": 0.8296678401919975, "resist": 0.02628934572000816, "gas": 0.061824090576744054, "decayed": 0.002165649601276948, "drain": 0.08005307390997314}}, "open_tool": {"settings": {"T_C": 25.0, "rpm": 1600.0, "flow_lpm": 2.0, "gas_g_per_Nm3": 300.0, "gas_flow_Nlpm": 1.0, "pH": 4.5, "T_contactor_C": 10.0, "wafer_mm": 300.0, "exhaust_m3h": 100.0, "cover_gas_ozone_vol_pct": 0.0, "cover_gas_depletion": 0.0, "h_edge_um": 28.228695231128988}, "footprint": {"time_to_clear_min": 2.4611500586751562, "strip_mean_nm_min": 572.4957247396898, "nonuniformity": 0.5742550628491707, "water_L": 5.6723001173503125, "ozone_g": 0.738345017602547, "oxygen_NL": 0.9844600234700626, "exhaust_m3": 4.101916764458593, "energy_kWh": {"generator": 0.008860140211230565, "heating": 0.03419068763317665, "chiller": 0.018994826462875914, "ultrapure water": 0.05105070105615281}, "energy_total_kWh": 0.11309635536343593, "ozone_used_fraction": 0.11488260857011004, "c_nozzle_mg_L": 100.79199948762177, "supersaturation": 1.4793448225108219}, "budget_mol_s": {"in": 6.999736064531979e-05, "resist": 1.6881261180669377e-05, "gas_exchange": -3.0571518153250737e-05, "decomposed": 4.3529666137559345e-09, "edge": 2.2540228344785955e-05, "closure": -4.0657581468206416e-20}, "time_to_clear_mixing_x2_min": 3.184579507385733, "searched": 1800, "feasible": 1053, "time_followed_min": 2.0211832897811606, "ozone_fates": {"not_dissolved": 0.32768654860702806, "resist": 0.11511279871927113, "gas": 0.29620262163760996, "decayed": 0.0004175804456347906, "drain": 0.2605804505904565}}, "machine": {"settings": {"T_C": 30.0, "rpm": 1600.0, "flow_lpm": 2.0, "gas_g_per_Nm3": 300.0, "gas_flow_Nlpm": 1.0, "pH": 4.5, "T_contactor_C": 10.0, "wafer_mm": 300.0, "exhaust_m3h": 10.0, "cover_gas_ozone_vol_pct": 5.068001320352809, "cover_gas_depletion": 0.0, "h_edge_um": 27.223004132415127}, "footprint": {"time_to_clear_min": 2.2791294499991515, "strip_mean_nm_min": 623.3153996398331, "nonuniformity": 0.585121125255428, "water_L": 5.308258899998303, "ozone_g": 0.6837388349997455, "oxygen_NL": 0.9116517799996606, "exhaust_m3": 0.3798549083331919, "energy_kWh": {"generator": 0.008204866019996945, "heating": 0.04215686033763817, "chiller": 0.017565358474015903, "ultrapure water": 0.047774330099984726}, "energy_total_kWh": 0.11570141493163574, "ozone_used_fraction": 0.12405760402209125, "c_nozzle_mg_L": 100.75670150849584, "supersaturation": 1.7265814459800715}, "budget_mol_s": {"in": 6.997284713841955e-05, "resist": 1.8379159791476798e-05, "gas_exchange": -2.533419349422857e-05, "decomposed": 6.92521360763676e-09, "edge": 2.625256863910657e-05, "closure": -2.710505431213761e-20}, "time_to_clear_mixing_x2_min": 2.489866322621075, "searched": 1800, "feasible": 1053, "time_followed_min": 1.8582582759143274, "ozone_fates": {"not_dissolved": 0.32768654860702795, "resist": 0.12430617809896717, "gas": 0.24755791798671212, "decayed": 0.0006838138185632889, "drain": 0.29976554148872886}}, "machine_without_cover": {"time_to_clear_min": 2.466317135356157, "time_followed_min": 1.9292365992184861, "ozone_fates": {"not_dissolved": 0.32768654860702795, "resist": 0.11487163076506915, "gas": 0.3154288138828013, "decayed": 0.0006811396383089146, "drain": 0.24133186710679233}}, "wafer_200mm": {"open_tool": {"settings": {"T_C": 35.0, "rpm": 1600.0, "flow_lpm": 2.0, "gas_g_per_Nm3": 300.0, "gas_flow_Nlpm": 1.0, "pH": 5.6, "T_contactor_C": 10.0, "wafer_mm": 200.0, "exhaust_m3h": 100.0, "cover_gas_ozone_vol_pct": 0.0, "cover_gas_depletion": 0.0, "h_edge_um": 34.48658472079033}, "footprint": {"time_to_clear_min": 1.473963457499623, "strip_mean_nm_min": 789.5710039233658, "nonuniformity": 0.37849617268930597, "water_L": 3.697926914999246, "ozone_g": 0.442189037249887, "oxygen_NL": 0.5895853829998492, "exhaust_m3": 2.456605762499372, "energy_kWh": {"generator": 0.005306268446998643, "heating": 0.034024425436615616, "chiller": 0.01134147514553854, "ultrapure water": 0.03328134223499321}, "energy_total_kWh": 0.083953511264146, "ozone_used_fraction": 0.0852556455889096, "c_nozzle_mg_L": 100.35330588090027, "supersaturation": 1.9977059555273147}, "budget_mol_s": {"in": 6.969269961310906e-05, "resist": 1.0350022309739846e-05, "gas_exchange": -2.0960076377793063e-05, "decomposed": 2.6748369129836642e-08, "edge": 3.8355852556446326e-05, "closure": -1.3552527156068805e-20}, "time_to_clear_mixing_x2_min": 1.1130155955102554, "searched": 1800, "feasible": 1128, "time_followed_min": 1.3634161981871504, "ozone_fates": {"not_dissolved": 0.32768654860702806, "resist": 0.08529898347467137, "gas": 0.2012561158059941, "decayed": 0.0035683840226315147, "drain": 0.38218996808967537}}, "machine": {"settings": {"T_C": 35.0, "rpm": 1600.0, "flow_lpm": 2.0, "gas_g_per_Nm3": 300.0, "gas_flow_Nlpm": 1.0, "pH": 5.6, "T_contactor_C": 10.0, "wafer_mm": 200.0, "exhaust_m3h": 10.0, "cover_gas_ozone_vol_pct": 5.068001320352809, "cover_gas_depletion": 0.0, "h_edge_um": 34.48658472079033}, "footprint": {"time_to_clear_min": 1.4697119261315643, "strip_mean_nm_min": 789.8168127824734, "nonuniformity": 0.3771359514010543, "water_L": 3.6894238522631286, "ozone_g": 0.44091357783946944, "oxygen_NL": 0.5878847704526258, "exhaust_m3": 0.24495198768859408, "energy_kWh": {"generator": 0.005290962934073633, "heating": 0.03392628466434075, "chiller": 0.01130876155478025, "ultrapure water": 0.033204814670368156}, "energy_total_kWh": 0.08373082382356278, "ozone_used_fraction": 0.08550227014511048, "c_nozzle_mg_L": 100.35330588090027, "supersaturation": 1.9977059555273147}, "budget_mol_s": {"in": 6.969269961310906e-05, "resist": 1.0353357961712855e-05, "gas_exchange": -1.716011536467235e-05, "decomposed": 2.752116776961148e-08, "edge": 4.215170511895425e-05, "closure": -6.776263578034403e-21}, "time_to_clear_mixing_x2_min": 1.0745509043463222, "searched": 1800, "feasible": 1128, "time_followed_min": 1.3608311125983532, "ozone_fates": {"not_dissolved": 0.32768654860702806, "resist": 0.08554573339719573, "gas": 0.16477763667462786, "decayed": 0.0035756077839574686, "drain": 0.41841447353719124}}}, "steps": [{"step": "Test rig, default settings", "time_to_clear_min": 8.08245308782758, "water_L": 12.873679631741371, "ozone_g": 3.2329812351310325, "oxygen_NL": 16.16490617565516, "energy_kWh": 0.2248355930104827, "exhaust_m3": 13.4707551463793, "ozone_used_fraction": 0.026236775124210254, "supersaturation": 0.9876000314027796, "c_nozzle_mg_L": 44.85867903340975}, {"step": "Supply: 300 g/Nm³, contactor at 10 °C, CO₂ to pH 4.5, short line", "time_to_clear_min": 3.597334120161046, "water_L": 6.146001180241569, "ozone_g": 1.0792002360483142, "oxygen_NL": 3.597334120161046, "energy_kWh": 0.1827898527061803, "exhaust_m3": 5.995556866935077, "ozone_used_fraction": 0.07859801991659962, "supersaturation": 1.4790758426659838, "c_nozzle_mg_L": 100.77367312045533}, {"step": "Process: 30 °C, 1600 rpm, 2.0 L/min", "time_to_clear_min": 2.466317135356157, "water_L": 5.682634270712314, "ozone_g": 0.7398951406068472, "oxygen_NL": 2.466317135356157, "energy_kWh": 0.1930786098570005, "exhaust_m3": 4.110528558926928, "ozone_used_fraction": 0.11464192287755029, "supersaturation": 1.7265814459800715, "c_nozzle_mg_L": 100.75670150849584}, {"step": "Recovery of heat and oxygen (needs no cover)", "time_to_clear_min": 2.466317135356157, "water_L": 5.682634270712314, "ozone_g": 0.7398951406068472, "oxygen_NL": 0.9865268541424629, "energy_kWh": 0.12464972770844235, "exhaust_m3": 4.110528558926928, "ozone_used_fraction": 0.11464192287755029, "supersaturation": 1.7265814459800715, "c_nozzle_mg_L": 100.75670150849584}, {"step": "Cover with the contactor off-gas", "time_to_clear_min": 2.2791294499991515, "water_L": 5.308258899998303, "ozone_g": 0.6837388349997455, "oxygen_NL": 0.9116517799996606, "energy_kWh": 0.11570141493163574, "exhaust_m3": 3.7985490833319187, "ozone_used_fraction": 0.12405760402209125, "supersaturation": 1.7265814459800715, "c_nozzle_mg_L": 100.75670150849584}, {"step": "Exhaust set to 10 instead of 100 m³/h (an input)", "time_to_clear_min": 2.2791294499991515, "water_L": 5.308258899998303, "ozone_g": 0.6837388349997455, "oxygen_NL": 0.9116517799996606, "energy_kWh": 0.11570141493163574, "exhaust_m3": 0.3798549083331919, "ozone_used_fraction": 0.12405760402209125, "supersaturation": 1.7265814459800715, "c_nozzle_mg_L": 100.75670150849584}, {"step": "Option: megasonics (mass transfer x 1.65, Dussault et al. 2014)", "time_to_clear_min": 2.362608814030345, "water_L": 5.47521762806069, "ozone_g": 0.7087826442091036, "oxygen_NL": 0.9450435256121381, "energy_kWh": 0.11969205917906761, "exhaust_m3": 0.3937681356717242, "ozone_used_fraction": 0.11967420808049598, "supersaturation": 1.7265814459800715, "c_nozzle_mg_L": 100.75670150849584}, {"step": "Option: the chiller as a heat pump for the heater", "time_to_clear_min": 2.2791294499991515, "water_L": 5.308258899998303, "ozone_g": 0.6837388349997455, "oxygen_NL": 0.9116517799996606, "energy_kWh": 0.07354455459399757, "exhaust_m3": 0.3798549083331919, "ozone_used_fraction": 0.12405760402209125, "supersaturation": 1.7265814459800715, "c_nozzle_mg_L": 100.75670150849584}], "endpoint": {"drain_with_resist_mg_L": 37.80212368619512, "drain_bare_mg_L": 62.61940227324675, "cover_gas_escape_with_resist_mol_s": 2.533419349422857e-05, "cover_gas_escape_bare_mol_s": 2.6474162851171554e-05}, "rings": [{"ring_radius_mm": 50.0, "ring_flow_lpm": 0.5, "gas_flow_Nlpm": 1.25, "time_to_clear_min": 2.0096849598211444, "water_L": 5.7742123995528605, "ozone_g": 0.7536318599329292, "nonuniformity": 0.5145806734468567}, {"ring_radius_mm": 50.0, "ring_flow_lpm": 1.0, "gas_flow_Nlpm": 1.5, "time_to_clear_min": 1.854542002485541, "water_L": 6.313626007456623, "ozone_g": 0.8345439011184936, "nonuniformity": 0.467986314604073}, {"ring_radius_mm": 70.0, "ring_flow_lpm": 1.0, "gas_flow_Nlpm": 1.5, "time_to_clear_min": 1.9036522946862295, "water_L": 6.460956884058689, "ozone_g": 0.8566435326088034, "nonuniformity": 0.48460456509796257}, {"ring_radius_mm": 90.0, "ring_flow_lpm": 1.0, "gas_flow_Nlpm": 1.5, "time_to_clear_min": 1.9668062128908044, "water_L": 6.650418638672413, "ozone_g": 0.8850627958008621, "nonuniformity": 0.5054066787326797}], "spm": {"H2O2_L": 0.45, "H2SO4_L": 2.4, "note": "single-wafer SPM: about 0.45 L of H2O2 and 2.4 L of H2SO4 per wafer, from the savings ACM Research reports for 2000 wafers a day (852 L/day of H2O2 is 94 %, 1608 L/day of H2SO4 is 33 %); SPM 4:1 at 120 C"}};
+const REACTION = {"instant": {"name": "i-line resist, default calibration", "k_s_25C": null, "Ea_kJ_mol": 0.0, "g_ozone_per_g_resist": 1.0, "published_g_per_g": [0.7629908232324942, 1.6209724077104117], "rate_at_abe_nm_min": 76.29908232324942, "points": [{"r_mm": 40.0, "k_L": 0.000175532159434668, "damkohler": null, "ozone_at_resist": 0.0}, {"r_mm": 75.0, "k_L": 0.00017760744704012156, "damkohler": null, "ozone_at_resist": 0.0}, {"r_mm": 150.0, "k_L": 0.00023213723325476947, "damkohler": null, "ozone_at_resist": 0.0}], "time_to_clear_min": 2.2791294499991515, "time_followed_min": 1.8582582759143274, "strip_mean_nm_min": 623.3153996398331, "strip_min_nm_min": 438.76402018339604, "strip_max_nm_min": 1168.194036235988, "nonuniformity": 0.585121125255428, "rate_1600_over_500_rpm": 1.5851624701156908, "rate_45C_over_25C_same_ozone": 1.286012414749652, "coupon_2000_over_100_rpm": 4.472135954999579, "fastest_T_C": 30.0, "fastest_min": 2.2791294499991515, "fastest_allowed_T_C": 30.0, "fastest_allowed_min": 2.2791294499991515, "cover_gain_300mm": 0.08213122135606432, "cover_gain_200mm": 0.002892765100742656, "heated_wafer_60C_80C": [1.7559473429244434, 2.2003014960616496]}, "slow": {"name": "slow reaction: an example, not a measurement", "k_s_25C": 0.0002, "Ea_kJ_mol": 48.5, "g_ozone_per_g_resist": 0.7324789106376354, "published_g_per_g": [0.5588746870278499, 1.104817160612659], "rate_at_abe_nm_min": 76.29908232324944, "points": [{"r_mm": 40.0, "k_L": 0.00018819792739824026, "damkohler": 1.4674304865795524, "ozone_at_resist": 0.4052799321683785}, {"r_mm": 75.0, "k_L": 0.0002017809618396862, "damkohler": 1.3686493198237224, "ozone_at_resist": 0.422181388698474}, {"r_mm": 150.0, "k_L": 0.00032485072982737644, "damkohler": 0.8501362343314314, "ozone_at_resist": 0.5405007379693647}], "time_to_clear_min": 2.167516207823781, "time_followed_min": 1.9545801816259407, "strip_mean_nm_min": 592.9109097939306, "strip_min_nm_min": 461.35756512013126, "strip_max_nm_min": 893.7609780606526, "nonuniformity": 0.36464450712401764, "rate_1600_over_500_rpm": 1.4023574463067752, "rate_45C_over_25C_same_ozone": 1.6526224617641727, "coupon_2000_over_100_rpm": 3.039686106511061, "fastest_T_C": 42.5, "fastest_min": 1.9692958536697276, "fastest_allowed_T_C": 32.5, "fastest_allowed_min": 2.0919640759792606, "cover_gain_300mm": 0.05890390820185254, "cover_gain_200mm": 0.0020579743038293685, "heated_wafer_60C_80C": [2.216343300764417, 2.8908627051173004]}};
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -3032,6 +3152,12 @@ function fmt(x, d) {
   if (a >= 1000) return Math.round(x).toLocaleString('en-GB');
   return String(+x.toPrecision(d || 3));
 }
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function sci(x, d) {                                          // 1.8 × 10⁻⁴
+  if (!isFinite(x) || x === 0) return fmt(x, d);
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-12);
+  return fmt(x / 10 ** e, d || 2) + ' × 10' + String(e).split('').map((c) => SUP[c]).join('');
+}
 const fmtMin = (s) => (s >= 5400 ? fmt(s / 3600, 2) + ' h' : s >= 90 ? fmt(s / 60, 2) + ' min' : fmt(s, 2) + ' s');
 function ticks(lo, hi, n) {
   const span = hi - lo, raw = span / (n || 5);
@@ -3053,13 +3179,14 @@ const path = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' 
 
 // ---------------------------------------------------------------- inputs
 const DEFAULTS = { gas: 200, pres: 1.013, tc: 25, appr: 100, gf: 2, ll: 5, ld: 6, tp: 25, ph: 5.6, sub: '300', q: 1.5, rpm: 500,
-  amb: 'air', ambppm: 0, enh: 1, exh: 100, thk: 1, dem: 1.0, meas: '' };
+  amb: 'air', ambppm: 0, enh: 1, exh: 100, thk: 1, dem: 1.0, kin: 'instant', meas: '' };
 const EXAMPLES = {
   base: { label: 'Spin strip at room temperature (300 mm, 500 rpm, 1.5 L/min, 25 °C)', set: {} },
   warm: { label: 'Warm water, ozone dissolved cold (20 °C, used at 45 °C)', set: { tc: 20, tp: 45 } },
   film: { label: 'Thin hot film under ozone gas (70 °C, 1200 rpm, 0.5 L/min)', set: { tp: 70, rpm: 1200, q: 0.5, amb: 'process gas' } },
   pres: { label: 'Pressurised contactor and megasonics (2.5 bar, 300 g/Nm³, ×1.65)', set: { pres: 2.5, gas: 300, enh: 1.65 } },
   mask: { label: '6-inch photomask with CO₂-acidified water (pH 4.9, 300 rpm)', set: { sub: '152', ph: 4.9, rpm: 300, q: 1.0 } },
+  slow: { label: 'Slow reaction at the resist (an example, not a measurement)', set: { kin: 'slow', dem: +REACTION.slow.g_ozone_per_g_resist.toPrecision(2) } },
   custom: { label: 'Your own values', set: null },
 };
 function setForm(values) { for (const k in values) if ($(k)) $(k).value = values[k]; ambState(); }
@@ -3081,6 +3208,7 @@ function readInputs() {
     ambient: $('amb').value === 'custom' ? String(v.ambppm) : $('amb').value, enhancement: v.enh, exhaust_m3h: v.exh,
     resist_thickness: v.thk * 1e-6 });
   p.resist = { yield_m3_per_mol: M_O3 / (v.dem * 1200), density: 1200 };
+  if ($('kin').value === 'slow') Object.assign(p.resist, { k_wall_ref: REACTION.slow.k_s_25C, Ea_wall: REACTION.slow.Ea_kJ_mol * 1000, T_ref: 298.15 });
   return p;
 }
 
@@ -3197,8 +3325,7 @@ function drawFig3(r, p, radii) {
   const styles = [{ stroke: '#000000', dash: '' }, { stroke: RED, dash: '' }, { stroke: BLUE, dash: '6 4' }];
   const zc = Array.from(r.film.zeta);
   r.film.profiles.forEach((pr, i) => {
-    const pts = [[xs(0), ys(0)]];
-    if (r.c_surface !== undefined) { /* wall value is 0 in the transport-limited case */ }
+    const pts = [[xs(mgL(interp(pr.r, r.film.r, r.c_resist))), ys(0)]];          // at the resist: 0 when the reaction is instant
     zc.forEach((z, j) => pts.push([xs(mgL(pr.c[j])), ys(z)]));
     pts.push([xs(mgL(r.c_surface)), ys(1)]);
     const st = styles[i % 3];
@@ -3208,7 +3335,7 @@ function drawFig3(r, p, radii) {
     txt(svg, lx + 36, 340, 'r = ' + fmt(pr.r * 1000, 3) + ' mm', { 'font-size': 12 });
   });
   $('cap3').innerHTML = `<b>Figure 3.</b> Dissolved ozone across the film at three radii. The resist takes up ozone at the bottom ` +
-    `(zero at the wall) and the free surface is in equilibrium with the gas above (${fmt(mgL(r.c_surface), 2)} mg/L). ` +
+    `(${isFinite(r.damkohler_mid) ? 'above zero at the wall, because the reaction takes time' : 'zero at the wall'}) and the free surface is in equilibrium with the gas above (${fmt(mgL(r.c_surface), 2)} mg/L). ` +
     `Dotted: the concentration at the nozzle.`;
 }
 
@@ -3228,6 +3355,8 @@ function showResults(r, p) {
     ['Half-life at process temperature', fmtMin(r.half_life_nozzle)],
     ['Film thickness at mid-radius', `${fmt(r.h_mid * 1e6, 3)} µm`],
     ['Inertia / viscous force at mid-radius', fmt(r.inertia_mid, 2)],
+    ['Transfer coefficient of the film at mid-radius, k<sub>L</sub>', `${sci(r.k_L_mid)} m/s`],
+    ['Damköhler number at mid-radius, k<sub>s</sub> / k<sub>L</sub>', isFinite(r.damkohler_mid) ? fmt(r.damkohler_mid, 2) : 'infinite: instant reaction'],
     ['Mean strip rate', `${nm(r.strip_mean)} nm/min`],
     ['Range across the wafer', `${nm(r.strip_min)} to ${nm(r.strip_max)} nm/min`],
     ['Non-uniformity (max − min) / (2 mean)', `${fmt(r.nonuniformity * 100, 3)} %`],
@@ -3574,6 +3703,32 @@ function showMachine() {
   $('ep-drain').textContent = `${fmt(ep.drain_with_resist_mg_L, 3)} mg/L of ozone while resist remains and ${fmt(ep.drain_bare_mg_L, 3)} mg/L once it is gone`;
 }
 
+// ---------------------------------------------------------------- the reaction at the resist: instant and slow side by side
+function showReaction() {
+  const cases = [REACTION.instant, REACTION.slow];
+  const pct = (x, d) => fmt(100 * x, d || 2) + ' %', edge = (c) => c.points[c.points.length - 1], mid = (c) => c.points[1];
+  const rows = [
+    ['Rate constant of the reaction at 25 °C, k<sub>s</sub>', (c) => c.k_s_25C ? `${sci(c.k_s_25C)} m/s, an example` : 'no limit'],
+    ['Its activation energy', (c) => c.k_s_25C ? `${fmt(c.Ea_kJ_mol)} kJ/mol` : 'none'],
+    ['Ozone per gram of resist, for the same rate at the settings of Abe et al. (g/g)', (c) => fmt(c.g_ozone_per_g_resist, 2)],
+    ['The same from each published rate alone (g/g)', (c) => c.published_g_per_g.map((x) => fmt(x, 2)).join(' to ')],
+    ['Transfer coefficient of the film, mid-radius and edge, k<sub>L</sub> (m/s)', (c) => `${sci(mid(c).k_L)} and ${sci(edge(c).k_L)}`],
+    ['Damköhler number k<sub>s</sub> / k<sub>L</sub>, mid-radius and edge', (c) => c.k_s_25C ? `${fmt(mid(c).damkohler, 2)} and ${fmt(edge(c).damkohler, 2)}` : 'infinite'],
+    ['Ozone at the resist, as a share of the film, mid-radius and edge', (c) => c.k_s_25C ? `${pct(mid(c).ozone_at_resist)} and ${pct(edge(c).ozone_at_resist)}` : '0'],
+    ['<b>Time to clear 1 µm (min)</b>', (c) => `<b>${fmt(c.time_to_clear_min, 3)}</b>`],
+    ['Non-uniformity', (c) => pct(c.nonuniformity)],
+    ['Strip rate at 1600 over that at 500 rpm', (c) => '× ' + fmt(c.rate_1600_over_500_rpm, 3)],
+    ['Strip rate at 45 over that at 25 °C, same ozone at the nozzle', (c) => '× ' + fmt(c.rate_45C_over_25C_same_ozone, 3)],
+    ['Best temperature, and within the bubble limit (°C)', (c) => `${fmt(c.fastest_T_C)} and ${fmt(c.fastest_allowed_T_C)}`],
+    ['What the cover gains at equal settings, 300 mm', (c) => pct(c.cover_gain_300mm, 1)],
+    ['Heated wafer at 60 and 80 °C (NEC patent: × 2 and × 3)', (c) => c.heated_wafer_60C_80C.map((x) => '× ' + fmt(x, 2)).join(' and ')],
+    ['Coupon at 2000 over 100 rpm, 25 °C', (c) => '× ' + fmt(c.coupon_2000_over_100_rpm, 2)],
+  ];
+  $('reaction-table').innerHTML = '<tr><th class="l">Machine, 300 mm wafer</th><th>Instant reaction (default)</th><th>Slow reaction (example)</th></tr>' +
+    rows.map(([label, cell]) => `<tr><td>${label}</td>${cases.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('');
+  $('coupon-slow').textContent = REACTION.slow.coupon_2000_over_100_rpm.toFixed(1);
+}
+
 // ---------------------------------------------------------------- run
 let job = 0;
 function compute() {
@@ -3636,6 +3791,7 @@ function init() {
   showChecks();
   showInputs();
   showMachine();
+  showReaction();
   compute();
 }
 init();

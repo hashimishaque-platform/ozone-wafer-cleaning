@@ -219,7 +219,8 @@ function defaultProcess() {
     n_layers: 48, n_steps: 400,
   };
 }
-// rate constant at the resist surface (m/s): Infinity = transport-limited (default), 0 = inert surface (bare wafer)
+// k_s, rate constant at the resist surface (m/s): Infinity = instant reaction (default), 0 = no reaction (bare wafer).
+// Two steps in series at the resist: k_L (c_bulk - c_s) = k_s c_s, with Da = k_s / k_L (see dio3/resist.py).
 function wallRate(resist, T) {
   const k = resist.k_wall_ref === undefined || resist.k_wall_ref === null ? Infinity : resist.k_wall_ref;
   if (!isFinite(k) || k === 0) return k;
@@ -238,9 +239,13 @@ function simulate(p, profileRadii) {
     sup.supersaturation = sup.c_nozzle / sup.c_sat_nozzle;
   }
   const cSurf = equilibriumOzone(p.T, ambientMoleFraction(p), P_ATM);
-  const nu = kinematicViscosity(p.T), D = ozoneDiffusivity(p.T);
+  const nu = kinematicViscosity(p.T), D = ozoneDiffusivity(p.T), kS = wallRate(p.resist, p.T);
   const fr = solveFilm({ Q, omega, R, c_in: sup.c_nozzle, nu, D: D * p.enhancement, k1: k1(p.T), k2: k2(p.pH, p.T),
-    c_surface: cSurf, k_wall: wallRate(p.resist, p.T), n_layers: p.n_layers, n_steps: p.n_steps }, (profileRadii || []).filter((x) => x < R));
+    c_surface: cSurf, k_wall: kS, n_layers: p.n_layers, n_steps: p.n_steps }, (profileRadii || []).filter((x) => x < R));
+  // ozone at the resist, and the transfer coefficient of the film (undefined on a bare wafer)
+  const cResist = fr.wall_flux.map((f) => (kS === 0 ? NaN : f / kS));
+  const kL = fr.wall_flux.map((f, i) => f / (fr.c_mean[i] - cResist[i]));
+  const kLmid = interp(R / 2, fr.r, kL);
   const rate = fr.wall_flux.map((f) => p.resist.yield_m3_per_mol * f);
   const mean = areaAverage(fr.r, rate, R_MIN);
   let mx = -Infinity, mn = Infinity;
@@ -251,6 +256,7 @@ function simulate(p, profileRadii) {
     supply: sup, film: fr, c_surface: cSurf, nu, D,
     half_life_nozzle: sup.c_nozzle > 0 ? halfLife(sup.c_nozzle, p.pH, p.T) : Infinity,
     strip_rate: rate, strip_mean: mean, strip_max: mx, strip_min: mn,
+    c_resist: cResist, k_L: kL, k_L_mid: kLmid, damkohler_mid: kS / kLmid,
     nonuniformity: mean > 0 ? (mx - mn) / (2 * mean) : NaN,
     time_to_clear: tClear, budget: fr.budget,
     ozone_per_wafer_g: isFinite(tClear) ? Q * sup.c_nozzle * M_O3 * 1e3 * tClear : Infinity,
@@ -275,9 +281,9 @@ function sweep(p, temps, rpms) {
   }
   return { mean, nonu, sat };
 }
-// resist yield from one measured mean strip rate at the given settings
+// resist yield from one measured mean strip rate at the given settings and speed of the reaction
 function impliedYield(rateNmMin, p) {
-  const r = simulate(withChanges(p, { resist: { yield_m3_per_mol: 1.0, density: p.resist.density } }));
+  const r = simulate(withChanges(p, { resist: Object.assign({}, p.resist, { yield_m3_per_mol: 1.0 }) }));
   return rateNmMin * 1e-9 / 60 / r.strip_mean;
 }
 

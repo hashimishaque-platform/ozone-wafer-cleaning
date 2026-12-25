@@ -112,6 +112,8 @@ about 0.45 L of H₂O₂ and 2.4 L of H₂SO₄ per wafer (ACM Research).
 - Ozone transport across the film, marched outward from the nozzle in 48 stream tubes, with decay
   in the water, uptake at the resist and exchange with the gas above (fresh air, or a chamber
   filled with process gas). The ozone balance closes to rounding error.
+- At the resist, transport and reaction in series: k_L(c_bulk − c_s) = k_s c_s. The default is an
+  instant reaction; a slow one can be switched on (see "What if the resist reacts slowly?").
 - A mass-transfer factor for megasonic agitation.
 - A second ring of nozzles that adds fresh ozone water at a set radius (Python package only).
 
@@ -145,6 +147,38 @@ wrong (it is a negative resist, with megasonics), and two rate constants of the 
 were above the values of Buxton et al. (1988). With their values the half-life at pH 7 falls from
 8.4 to 6.6 min. The page also lists 24 recent papers, theses and patents (2016 to 2026) and what
 each one is used for.
+
+## What if the resist reacts slowly?
+
+The model lets ozone react the moment it reaches the resist. That fits the published strip rates at
+room temperature, but a reaction that takes time fits them just as well. At the resist two steps
+follow each other, and both pass on the same ozone:
+
+k_L (c_bulk − c_s) = k_s c_s, and Da = k_s / k_L
+
+Here c_bulk is the ozone in the bulk of the film and c_s the ozone at the resist (mol/m³). k_L is how
+fast ozone crosses the film and k_s how fast the resist takes it (both in m/s). Their ratio, the
+Damköhler number Da, says who sets the pace: far above 1 the transport, far below 1 the reaction.
+
+| The machine, 300 mm wafer | Instant reaction (default) | Slow reaction (example) |
+|---|---|---|
+| k_s at 25 °C, and its activation energy | no limit | 2 × 10⁻⁴ m/s, 48.5 kJ/mol |
+| Da at mid-radius and at the edge | infinite | 1.4 and 0.85 |
+| Time to clear 1 µm (min) | 2.28 | 2.17 |
+| Non-uniformity | 59 % | 36 % |
+| Best temperature, and within the bubble limit (°C) | 30 and 30 | 42.5 and 32.5 |
+| Strip rate at 1600 over that at 500 rpm | × 1.59 | × 1.40 |
+| What the lid gains at equal settings | 8 % | 6 % |
+| Spinning coupon, strip rate at 2000 over 100 rpm | × 4.5 | × 3.0 |
+
+**The slow column is an example, not a measurement.** I found no published k_s, so I took one about as
+large as k_L. The activation energy is published: Lee, Park and Lim (2008) report 11.59 kcal/mol for
+aqueous ozone and an i-line resist (I could only read the abstract). Both columns strip at the same
+rate at the settings of Abe et al. (2003).
+
+The time hardly changes, but the way to shorten it does: thin the film if the reaction is instant,
+warm the water if it is slow. A coupon spinning in ozone water can tell which one is true, long
+before any machine. `reaction.py` makes the table and Figure 17 on the page.
 
 ## The test rig
 
@@ -217,8 +251,9 @@ only for the tests.
 ```
 python3 -m dio3                                         # the default room-temperature process
 python3 -m dio3 --t 70 --rpm 1200 --flow 0.5 --ambient "process gas"
+python3 -m dio3 --reaction slow                         # the slow reaction, an example
 python3 -m dio3 --help
-python3 -m pytest -q                                    # 36 checks
+python3 -m pytest -q                                    # 44 checks
 python3 examples/process_window.py                      # process_window.png
 ```
 
@@ -249,6 +284,7 @@ python3 validation.py         # validation.json, validation.svg (Figure 7)
 python3 rig.py                # rig.svg (Figure 8)
 python3 machine_pid.py        # machine_pid.svg (Figure 13)
 python3 machine.py            # machine.json, machine_space.svg (Figure 14); takes 2 to 3 min
+python3 reaction.py           # reaction.json, reaction.svg (Figure 17)
 python3 build.py              # index.html
 ```
 
@@ -280,11 +316,12 @@ python3 cad/module_section.py # Figure 16, Section B-B through the process modul
 | Ozone balance on the wafer | 0 | 5 × 10⁻¹⁶ |
 | Strip rate at 100, 500 and 1000 rpm (nm/min) | rises with spin speed | 51, 102, 133 |
 | Strip rate at 10, 25 and 60 °C with the same 30 ppm (nm/min) | rises with temperature | 76, 102, 159 |
-| Strip rate at 60 ppm divided by that at 30 ppm | about 2 (transport-limited) | 2.000 |
+| Strip rate at 60 ppm divided by that at 30 ppm | about 2 (linear in ozone) | 2.000 |
 
 The tests also check that the ozone used over a strip is the resist removed divided by the yield,
-that a second ring of nozzles conserves ozone, that a bare wafer takes no ozone, and that the open
-tool and the machine go through the same search. Water density and
+that a second ring of nozzles conserves ozone, that a bare wafer takes no ozone, that the film obeys
+the two steps at the resist, and that the open tool and the machine go through the same search. The
+constant of the Levich equation is checked by solving the flow over a spinning disc. Water density and
 viscosity are checked against the CRC Handbook, the ozone diffusivity against the Stokes-Einstein
 relation, and the browser version against the Python package
 (`python3 -m tests.golden && node crosscheck.js`; they agree to about 10⁻¹⁵).
@@ -308,8 +345,8 @@ the Resist box on the page fit the yield to them.
 
 | File | Contents |
 |---|---|
-| `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py`, `process.py`, `strip.py` (the strip over time and its ozone balance), `calibration.py`, and the command line in `__main__.py` |
-| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
+| `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py` (yield, transport and reaction in series), `process.py`, `strip.py` (the strip over time and its ozone balance), `calibration.py`, and the command line in `__main__.py` |
+| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`, `test_reaction.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
 | `examples/process_window.py` | The process window with Matplotlib |
 | `model.js` | The browser version of the model |
 | `template.html` | The page around it: text, figures and form |
@@ -317,6 +354,7 @@ the Resist box on the page fit the yield to them.
 | `validation.py` | The validation against published measurements: writes `validation.json` (the inputs table) and `validation.svg` (Figure 7) |
 | `rig.py`, `rig.svg` | Draws Figure 8, the piping and instruments of the test rig |
 | `machine.py` | The closed-loop machine and the open tool: one search for both, the use per wafer on 300 and 200 mm, the steps and the options; writes `machine.json` and `machine_space.svg` (Figure 14) |
+| `reaction.py` | The machine with an instant and with a slow reaction at the resist: writes `reaction.json` and `reaction.svg` (Figure 17) |
 | `machine_pid.py`, `machine_pid.svg` | Draws Figure 13, the piping and instruments of the machine |
 | `cad/` | The CAD model (CadQuery): `rig_cad.py` (the test rig; `rig.step`, `spin_module.step`, Figures 9 to 11), `drawings.py` (Figure 12), `module_cad.py` (the process module of the machine; `module.step`, Figure 15), `module_section.py` (Figure 16), and the drawings as SVG |
 | `build.py` | Puts the page together: `python3 build.py` writes `index.html` |
@@ -336,8 +374,9 @@ What the model does not do, so nobody has to find out the hard way:
 - The decay law covers pH 2 to 8 and about 10 to 70 °C; organic acids from the resist, which can
   scavenge radicals, are ignored. At the 80 to 100 mg/L used in tools it gives much shorter
   half-lives at pH 7 than tool makers quote (Figure 7b).
-- One calibrated yield describes the resist; implanted or hard-baked resists strip differently,
-  and no surface reaction limit is applied by default.
+- One calibrated yield describes the resist; implanted or hard-baked resists strip differently.
+- The reaction at the resist is taken as instant. A slower one fits the published rates as well and
+  would move the best temperature; nobody has measured its rate constant yet.
 - The contactor efficiency is set by hand; bubble formation in supersaturated water is flagged
   but not modelled. UV-assisted ozone and peroxide chemistry is not included.
 - The closed-loop machine is a design. Its numbers come from the model and from the assumptions
@@ -376,8 +415,10 @@ What I want to add next is in `ROADMAP.md`.
 - Kawaguchi, M. N., Zhu, J., Fischer, C., Man, X., Bandarapu, B. and Kon, S. (2017). Thermally activated gas-phase chemical reactions in a single-wafer wet clean process. 232nd ECS Meeting, National Harbor.
 - Kell, G. S. (1975). Density, thermal expansivity, and compressibility of liquid water from 0 to 150 °C. J. Chem. Eng. Data 20, 97-105.
 - Kestin, J., Sokolov, M. and Wakeham, W. A. (1978). Viscosity of liquid water in the range −8 °C to 150 °C. J. Phys. Chem. Ref. Data 7, 941-948.
+- Lee, J., Park, K. and Lim, S. (2008). Improvement of photoresist removal efficiency in ozonated water cleaning system. J. Ind. Eng. Chem. 14, 100-104. (Used from the abstract.)
 - Lesko, T. M. (2004). Chemical effects of acoustic cavitation. PhD thesis, California Institute of Technology, chapter 5, table 1.
 - Levanov, A. V., Isaikina, O. Ya., Tyutyunnik, A. N., Antipenko, E. E. and Lunin, V. V. (2016). Molar absorption coefficient of ozone in aqueous solutions. J. Anal. Chem. 71, 549-553.
+- Levich, V. G. (1962). Physicochemical Hydrodynamics. Prentice-Hall.
 - Light, T. S., Licht, S., Bevilacqua, A. C. and Morash, K. R. (2005). The fundamental conductivity and resistivity of water. Electrochem. Solid-State Lett. 8, E16-E19.
 - Linde. OZORA oxygen recovery unit, white paper.
 - Liou, H.-T. Ozone on-line injection, reuse, and destruction system. US Patent 7,501,055 B2 (priority 2004).
@@ -386,6 +427,7 @@ What I want to add next is in `ROADMAP.md`.
 - McCoy, O. (2022). Five things we learned about the UPW-energy relationship at UPM 2022. UltraFacility.
 - Meeuwse, M., van der Schaaf, J. and Schouten, J. C. (2010). Liquid-solid mass transfer in a rotor-stator spinning disc reactor. ISCRE 21, Philadelphia.
 - MKS Instruments (2022). Ozone Conversion, data sheet, rev. 10/22.
+- Molina, L. T. and Molina, M. J. (1986). Absolute absorption cross sections of ozone in the 185- to 350-nm wavelength range. J. Geophys. Res. 91, 14501-14508.
 - Morioka, T. (SCREEN Holdings). Substrate processing apparatus and gap washing method. US Patent 10,141,206 B2 (priority 2016, granted 2018).
 - NIOSH Pocket Guide to Chemical Hazards: Ozone. [cdc.gov/niosh/npg/npgd0476.html](https://www.cdc.gov/niosh/npg/npgd0476.html)
 - Oxidation Technologies. Ozone production from corona discharge. [oxidationtech.com](https://www.oxidationtech.com/blog/?p=5428)
@@ -405,6 +447,7 @@ What I want to add next is in `ROADMAP.md`.
 - Sumco, Echo Giken and Chlorine Engineers. US Patent 7,678,200 (priority 2002): ozone water for cleaning; half-life of ozone in pure water 10 to 30 min.
 - SUSS MicroTec Photomask Equipment (Dattilo, Dietze and Singh). US Patent 11,358,172 B2 (priority 2015; published as US 2017/0087585 A1, granted 2022): substrate treatment with an aqueous medium exposed to UV light.
 - Takahashi, M., Ishikawa, H., Asano, T. and Horibe, H. (2012). Effect of microbubbles on ozonized water for photoresist removal. J. Phys. Chem. C 116, 12578-12583.
+- Viallon, J., Lee, S., Moussay, P., Tworek, K., Petersen, M. and Wielgosz, R. I. (2015). Accurate measurements of ozone absorption cross-sections in the Hartley band. Atmos. Meas. Tech. 8, 1245-1257.
 - Yamamoto, M., Taki, T., Sunada, T., Shikama, T., Nagaoka, S., Umemoto, H. and Horibe, H. (2018). Removal of polymers for KrF and ArF photoresist using hydrogen radicals containing a small amount of oxidizing radicals. J. Photopolym. Sci. Technol. 31, 419-424.
 - Zhang, X., Wang, W., Chen, F. et al. (ACM Research (Shanghai)). Method and apparatus for removing particles or photoresist on substrates. US Patent 12,334,367 B2 (priority 2020, granted 2025).
 - Zhao, K. (2020). Dynamics of thin liquid films over a spinning disk. PhD thesis, Imperial College London.

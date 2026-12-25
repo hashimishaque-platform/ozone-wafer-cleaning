@@ -92,7 +92,8 @@ used.
 <a href="#chemistry">chemistry</a>, <a href="#engineering">engineering</a>, <a href="#process">process</a>,
 <a href="#calibration">calibration</a>, <a href="#validation">validation</a>, <a href="#inputs">inputs checked</a>,
 <a href="#recent">recent work</a>, <a href="#rig">test rig</a>, <a href="#mechanical">mechanical design</a>,
-<a href="#choices">design choices</a>, <a href="#machine">a closed-loop machine</a>, <a href="#checking">checks</a>,
+<a href="#choices">design choices</a>, <a href="#machine">a closed-loop machine</a>,
+<a href="#reaction">instant or slow reaction</a>, <a href="#checking">checks</a>,
 <a href="#limitations">limitations</a>, <a href="#references">references</a>.</p>
 
 <hr>
@@ -159,6 +160,10 @@ used.
         <table class="form">
           <tr><td><label for="thk">Thickness</label></td><td><input id="thk" type="number" step="0.1"></td><td>µm</td></tr>
           <tr><td><label for="dem">Ozone demand</label></td><td><input id="dem" type="number" step="0.1"></td><td>g O₃ per g</td></tr>
+          <tr><td colspan="3"><label for="kin">Reaction at the resist</label><br><select id="kin" class="wide">
+            <option value="instant">instant: all ozone that arrives reacts</option>
+            <option value="slow">slow: an example, not a measurement</option>
+          </select></td></tr>
           <tr><td><label for="meas">Your measured mean rate</label></td><td><input id="meas" type="number" step="10"></td><td>nm/min</td></tr>
           <tr><td></td><td colspan="2"><button type="button" id="fit">Calibrate to this rate</button></td></tr>
         </table>
@@ -299,9 +304,19 @@ The ozone diffusivity is 1.1 × 10⁻⁶ exp(−1896 K/T) m²/s (Johnson and Dav
 1.9 × 10⁻⁹ m²/s at 25 °C.
 </p>
 <p>
-At the resist the default assumes every ozone molecule that arrives reacts: published work finds
+At the resist two steps follow each other: ozone crosses the water, then it reacts. In steady state
+both pass on the same flux N (mol m⁻² s⁻¹):
+</p>
+<p class="eq">N = k<sub>L</sub>(c<sub>bulk</sub> − c<sub>s</sub>) = k<sub>s</sub>c<sub>s</sub>, &nbsp; Da = k<sub>s</sub> / k<sub>L</sub></p>
+<p>
+Here c<sub>bulk</sub> is the ozone in the bulk of the film and c<sub>s</sub> the ozone at the surface of the
+resist (mol/m³), k<sub>L</sub> is the transfer coefficient of the film and k<sub>s</sub> the rate constant of the
+reaction (both in m/s). The Damköhler number Da says which step sets the pace: the transport when it is
+far above 1, the reaction when it is far below. The default is an instant reaction, so every ozone
+molecule that arrives reacts and c<sub>s</sub> is zero: published work finds
 the strip rate limited by ozone transport, rising with concentration, spin speed and agitation
-(Gottschalk and Schweckendiek 2004; Chen 2002). At the free surface the water is in equilibrium
+(Gottschalk and Schweckendiek 2004; Chen 2002). Whether that holds is open, so
+<a href="#reaction">a later section</a> sets a slow reaction beside it. At the free surface the water is in equilibrium
 with the gas above it. Faster spinning thins the film and both boundary layers, so more ozone
 reaches the resist, but more also escapes.
 </p>
@@ -556,9 +571,9 @@ Solubility should agree with Henry's law within about 20 %, the scatter of the p
 measurements. In stage 3 only one number is fitted, the yield, and only at the centre point; the
 model then has to predict the other runs. A fair target is the mean strip rate within about 20 %
 and the same order of the effects. If the mean is right but the profile is not, the film flow or
-the gas exchange is at fault. If twice the ozone does not give twice the rate, the resist is not
-transport-limited, and a surface rate constant has to be fitted as well (the Python package has
-one).
+the gas exchange is at fault. If spin helps less than predicted and temperature more, the reaction at the
+resist takes time, and its rate constant has to be fitted as well (<a href="#reaction">instant or slow
+reaction</a>). Twice the ozone gives twice the rate either way, so that run cannot show it.
 </p>
 <p>
 Stage 3 is a two-level design in five factors. Sixteen runs, half of the full design (resolution
@@ -871,6 +886,39 @@ what this design adds. This is not a patent search; one would be needed before a
 <h3>Assumptions</h3>
 <div class="scroll"><table class="data l" id="machine-assumptions" aria-label="Assumptions of the machine"></table></div>
 
+<h2 id="reaction">Instant or slow: the reaction at the resist</h2>
+<div class="text">
+<p>
+The machine above assumes that the resist takes ozone as fast as it arrives. The published strip rates at
+room temperature fit that, but they fit a slower reaction just as well. The table sets the two side by side
+on the machine. <b>The slow case is an example, not a measurement:</b> no source found gives the rate constant
+k<sub>s</sub>, so 2 × 10⁻⁴ m/s at 25 °C is taken because it is about as large as the transfer coefficient of the
+film. Its activation energy is published: 48.5 kJ/mol for aqueous ozone and an i-line resist (Lee, Park and Lim
+2008, from the abstract), against 15.8 kJ/mol for ozone diffusing in water (Johnson and Davis 1996). Both cases
+strip at the same mean rate at the settings of Abe et al. (2003).
+</p>
+</div>
+<div class="scroll"><table class="data" id="reaction-table" aria-label="Instant and slow reaction side by side"></table></div>
+<div class="fig"><!--REACTION--></div>
+<p class="caption text"><b>Figure 17.</b> The machine with an instant reaction at the resist (red) and with the slow
+example (blue, dashed). (a) Strip rate from 10 mm to the edge of a 300 mm wafer at the design point. (b) Time to
+clear 1 µm against the process temperature, with the other settings kept; in the grey range the water at the nozzle
+is more than twice saturated.</p>
+<div class="text">
+<p>
+The time to clear hardly moves, but the way to shorten it does. If the reaction is instant, a thinner film is what
+helps, and the water should stay near 30 °C. If it is slow, a faster spin and the cover help less and warmer water helps
+more, until the bubble limit stops it. The heated wafer of the NEC patent strips 2 and 3 times faster; the slow
+case comes closer to that, but the patent heats the wafer under cold water, which the model cannot follow.
+</p>
+<p>
+A small coupon can tell the two apart before any machine is built. On a disc that turns in a bath of ozone water
+the transfer coefficient is known and rises with the root of the speed (Levich 1962). From 100 to 2000 rpm an
+instant reaction strips 4.5 times faster, the slow example <span id="coupon-slow"></span> times, and a very slow
+one no faster at all.
+</p>
+</div>
+
 <h2 id="checking">Checks</h2>
 <p class="text">The Python version of this model (in the repository) runs the same checks as tests.</p>
 <div class="scroll"><table class="data" id="checks" aria-label="Checks"></table></div>
@@ -883,8 +931,9 @@ and the zone under the nozzle (r &lt; 10 mm) is not modelled.</li>
 <li>The nozzle is fixed at the centre; swinging nozzles, sprays and immersion are not modelled.</li>
 <li>The decay law covers pH 2 to 8 and about 10 to 70 °C; organic acids from the resist, which
 can scavenge radicals, are ignored.</li>
-<li>One calibrated yield describes the resist; implanted or hard-baked resists strip differently,
-and no surface reaction limit is applied by default.</li>
+<li>One calibrated yield describes the resist; implanted or hard-baked resists strip differently.</li>
+<li>The reaction at the resist is taken as instant. A slower one fits the published rates as well and would
+move the best temperature (Figure 17); its rate constant has not been measured.</li>
 <li>The contactor efficiency is set by hand; bubble formation in supersaturated water is flagged
 but not modelled.</li>
 <li>UV-assisted ozone and peroxide chemistry is not included.</li>
@@ -925,8 +974,10 @@ nozzles is in the Python package only.</li>
 <li>Kawaguchi, M. N., Zhu, J., Fischer, C., Man, X., Bandarapu, B. and Kon, S. (2017). Thermally activated gas-phase chemical reactions in a single-wafer wet clean process. 232nd ECS Meeting, National Harbor.</li>
 <li>Kell, G. S. (1975). Density, thermal expansivity, and compressibility of liquid water from 0 to 150 °C. J. Chem. Eng. Data 20, 97-105.</li>
 <li>Kestin, J., Sokolov, M. and Wakeham, W. A. (1978). Viscosity of liquid water in the range −8 °C to 150 °C. J. Phys. Chem. Ref. Data 7, 941-948.</li>
+<li>Lee, J., Park, K. and Lim, S. (2008). Improvement of photoresist removal efficiency in ozonated water cleaning system. J. Ind. Eng. Chem. 14, 100-104. Used from the abstract.</li>
 <li>Lesko, T. M. (2004). Chemical effects of acoustic cavitation. PhD thesis, California Institute of Technology, chapter 5, table 1.</li>
 <li>Levanov, A. V., Isaikina, O. Ya., Tyutyunnik, A. N., Antipenko, E. E. and Lunin, V. V. (2016). Molar absorption coefficient of ozone in aqueous solutions. J. Anal. Chem. 71, 549-553.</li>
+<li>Levich, V. G. (1962). Physicochemical Hydrodynamics. Prentice-Hall.</li>
 <li>Light, T. S., Licht, S., Bevilacqua, A. C. and Morash, K. R. (2005). The fundamental conductivity and resistivity of water. Electrochem. Solid-State Lett. 8, E16-E19.</li>
 <li>Linde. OZORA oxygen recovery unit, white paper.</li>
 <li>Liou, H.-T. Ozone on-line injection, reuse, and destruction system. US Patent 7,501,055 B2 (priority 2004).</li>
@@ -977,6 +1028,7 @@ const CHECKS = /*CHECKS*/;
 const MECH = /*MECH*/;
 const VALID = /*VALID*/;
 const MACHINE = /*MACHINE*/;
+const REACTION = /*REACTION*/;
 
 const $ = (id) => document.getElementById(id);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1005,6 +1057,12 @@ function fmt(x, d) {
   if (a >= 1000) return Math.round(x).toLocaleString('en-GB');
   return String(+x.toPrecision(d || 3));
 }
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function sci(x, d) {                                          // 1.8 × 10⁻⁴
+  if (!isFinite(x) || x === 0) return fmt(x, d);
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-12);
+  return fmt(x / 10 ** e, d || 2) + ' × 10' + String(e).split('').map((c) => SUP[c]).join('');
+}
 const fmtMin = (s) => (s >= 5400 ? fmt(s / 3600, 2) + ' h' : s >= 90 ? fmt(s / 60, 2) + ' min' : fmt(s, 2) + ' s');
 function ticks(lo, hi, n) {
   const span = hi - lo, raw = span / (n || 5);
@@ -1026,13 +1084,14 @@ const path = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' 
 
 // ---------------------------------------------------------------- inputs
 const DEFAULTS = { gas: 200, pres: 1.013, tc: 25, appr: 100, gf: 2, ll: 5, ld: 6, tp: 25, ph: 5.6, sub: '300', q: 1.5, rpm: 500,
-  amb: 'air', ambppm: 0, enh: 1, exh: 100, thk: 1, dem: 1.0, meas: '' };
+  amb: 'air', ambppm: 0, enh: 1, exh: 100, thk: 1, dem: 1.0, kin: 'instant', meas: '' };
 const EXAMPLES = {
   base: { label: 'Spin strip at room temperature (300 mm, 500 rpm, 1.5 L/min, 25 °C)', set: {} },
   warm: { label: 'Warm water, ozone dissolved cold (20 °C, used at 45 °C)', set: { tc: 20, tp: 45 } },
   film: { label: 'Thin hot film under ozone gas (70 °C, 1200 rpm, 0.5 L/min)', set: { tp: 70, rpm: 1200, q: 0.5, amb: 'process gas' } },
   pres: { label: 'Pressurised contactor and megasonics (2.5 bar, 300 g/Nm³, ×1.65)', set: { pres: 2.5, gas: 300, enh: 1.65 } },
   mask: { label: '6-inch photomask with CO₂-acidified water (pH 4.9, 300 rpm)', set: { sub: '152', ph: 4.9, rpm: 300, q: 1.0 } },
+  slow: { label: 'Slow reaction at the resist (an example, not a measurement)', set: { kin: 'slow', dem: +REACTION.slow.g_ozone_per_g_resist.toPrecision(2) } },
   custom: { label: 'Your own values', set: null },
 };
 function setForm(values) { for (const k in values) if ($(k)) $(k).value = values[k]; ambState(); }
@@ -1054,6 +1113,7 @@ function readInputs() {
     ambient: $('amb').value === 'custom' ? String(v.ambppm) : $('amb').value, enhancement: v.enh, exhaust_m3h: v.exh,
     resist_thickness: v.thk * 1e-6 });
   p.resist = { yield_m3_per_mol: M_O3 / (v.dem * 1200), density: 1200 };
+  if ($('kin').value === 'slow') Object.assign(p.resist, { k_wall_ref: REACTION.slow.k_s_25C, Ea_wall: REACTION.slow.Ea_kJ_mol * 1000, T_ref: 298.15 });
   return p;
 }
 
@@ -1170,8 +1230,7 @@ function drawFig3(r, p, radii) {
   const styles = [{ stroke: '#000000', dash: '' }, { stroke: RED, dash: '' }, { stroke: BLUE, dash: '6 4' }];
   const zc = Array.from(r.film.zeta);
   r.film.profiles.forEach((pr, i) => {
-    const pts = [[xs(0), ys(0)]];
-    if (r.c_surface !== undefined) { /* wall value is 0 in the transport-limited case */ }
+    const pts = [[xs(mgL(interp(pr.r, r.film.r, r.c_resist))), ys(0)]];          // at the resist: 0 when the reaction is instant
     zc.forEach((z, j) => pts.push([xs(mgL(pr.c[j])), ys(z)]));
     pts.push([xs(mgL(r.c_surface)), ys(1)]);
     const st = styles[i % 3];
@@ -1181,7 +1240,7 @@ function drawFig3(r, p, radii) {
     txt(svg, lx + 36, 340, 'r = ' + fmt(pr.r * 1000, 3) + ' mm', { 'font-size': 12 });
   });
   $('cap3').innerHTML = `<b>Figure 3.</b> Dissolved ozone across the film at three radii. The resist takes up ozone at the bottom ` +
-    `(zero at the wall) and the free surface is in equilibrium with the gas above (${fmt(mgL(r.c_surface), 2)} mg/L). ` +
+    `(${isFinite(r.damkohler_mid) ? 'above zero at the wall, because the reaction takes time' : 'zero at the wall'}) and the free surface is in equilibrium with the gas above (${fmt(mgL(r.c_surface), 2)} mg/L). ` +
     `Dotted: the concentration at the nozzle.`;
 }
 
@@ -1201,6 +1260,8 @@ function showResults(r, p) {
     ['Half-life at process temperature', fmtMin(r.half_life_nozzle)],
     ['Film thickness at mid-radius', `${fmt(r.h_mid * 1e6, 3)} µm`],
     ['Inertia / viscous force at mid-radius', fmt(r.inertia_mid, 2)],
+    ['Transfer coefficient of the film at mid-radius, k<sub>L</sub>', `${sci(r.k_L_mid)} m/s`],
+    ['Damköhler number at mid-radius, k<sub>s</sub> / k<sub>L</sub>', isFinite(r.damkohler_mid) ? fmt(r.damkohler_mid, 2) : 'infinite: instant reaction'],
     ['Mean strip rate', `${nm(r.strip_mean)} nm/min`],
     ['Range across the wafer', `${nm(r.strip_min)} to ${nm(r.strip_max)} nm/min`],
     ['Non-uniformity (max − min) / (2 mean)', `${fmt(r.nonuniformity * 100, 3)} %`],
@@ -1547,6 +1608,32 @@ function showMachine() {
   $('ep-drain').textContent = `${fmt(ep.drain_with_resist_mg_L, 3)} mg/L of ozone while resist remains and ${fmt(ep.drain_bare_mg_L, 3)} mg/L once it is gone`;
 }
 
+// ---------------------------------------------------------------- the reaction at the resist: instant and slow side by side
+function showReaction() {
+  const cases = [REACTION.instant, REACTION.slow];
+  const pct = (x, d) => fmt(100 * x, d || 2) + ' %', edge = (c) => c.points[c.points.length - 1], mid = (c) => c.points[1];
+  const rows = [
+    ['Rate constant of the reaction at 25 °C, k<sub>s</sub>', (c) => c.k_s_25C ? `${sci(c.k_s_25C)} m/s, an example` : 'no limit'],
+    ['Its activation energy', (c) => c.k_s_25C ? `${fmt(c.Ea_kJ_mol)} kJ/mol` : 'none'],
+    ['Ozone per gram of resist, for the same rate at the settings of Abe et al. (g/g)', (c) => fmt(c.g_ozone_per_g_resist, 2)],
+    ['The same from each published rate alone (g/g)', (c) => c.published_g_per_g.map((x) => fmt(x, 2)).join(' to ')],
+    ['Transfer coefficient of the film, mid-radius and edge, k<sub>L</sub> (m/s)', (c) => `${sci(mid(c).k_L)} and ${sci(edge(c).k_L)}`],
+    ['Damköhler number k<sub>s</sub> / k<sub>L</sub>, mid-radius and edge', (c) => c.k_s_25C ? `${fmt(mid(c).damkohler, 2)} and ${fmt(edge(c).damkohler, 2)}` : 'infinite'],
+    ['Ozone at the resist, as a share of the film, mid-radius and edge', (c) => c.k_s_25C ? `${pct(mid(c).ozone_at_resist)} and ${pct(edge(c).ozone_at_resist)}` : '0'],
+    ['<b>Time to clear 1 µm (min)</b>', (c) => `<b>${fmt(c.time_to_clear_min, 3)}</b>`],
+    ['Non-uniformity', (c) => pct(c.nonuniformity)],
+    ['Strip rate at 1600 over that at 500 rpm', (c) => '× ' + fmt(c.rate_1600_over_500_rpm, 3)],
+    ['Strip rate at 45 over that at 25 °C, same ozone at the nozzle', (c) => '× ' + fmt(c.rate_45C_over_25C_same_ozone, 3)],
+    ['Best temperature, and within the bubble limit (°C)', (c) => `${fmt(c.fastest_T_C)} and ${fmt(c.fastest_allowed_T_C)}`],
+    ['What the cover gains at equal settings, 300 mm', (c) => pct(c.cover_gain_300mm, 1)],
+    ['Heated wafer at 60 and 80 °C (NEC patent: × 2 and × 3)', (c) => c.heated_wafer_60C_80C.map((x) => '× ' + fmt(x, 2)).join(' and ')],
+    ['Coupon at 2000 over 100 rpm, 25 °C', (c) => '× ' + fmt(c.coupon_2000_over_100_rpm, 2)],
+  ];
+  $('reaction-table').innerHTML = '<tr><th class="l">Machine, 300 mm wafer</th><th>Instant reaction (default)</th><th>Slow reaction (example)</th></tr>' +
+    rows.map(([label, cell]) => `<tr><td>${label}</td>${cases.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('');
+  $('coupon-slow').textContent = REACTION.slow.coupon_2000_over_100_rpm.toFixed(1);
+}
+
 // ---------------------------------------------------------------- run
 let job = 0;
 function compute() {
@@ -1609,6 +1696,7 @@ function init() {
   showChecks();
   showInputs();
   showMachine();
+  showReaction();
   compute();
 }
 init();

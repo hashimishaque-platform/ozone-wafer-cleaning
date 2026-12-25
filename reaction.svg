@@ -1,0 +1,63 @@
+<svg id="fig17" class="plot" viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The machine with an instant and with a slow reaction at the resist" font-family="'Times New Roman', Times, 'Liberation Serif', serif">
+<rect x="0" y="0" width="640" height="330" fill="#ffffff"/>
+<text x="12.0" y="18.0" font-size="13" text-anchor="start" font-weight="bold">(a) Strip rate across the wafer</text>
+<rect x="56" y="34" width="250" height="212" fill="none" stroke="#000000" stroke-width="1"/>
+<line x1="56.0" y1="246.0" x2="56.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="56.0" y="261.0" font-size="12" text-anchor="middle">0</text>
+<line x1="139.3" y1="246.0" x2="139.3" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="139.3" y="261.0" font-size="12" text-anchor="middle">50</text>
+<line x1="222.7" y1="246.0" x2="222.7" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="222.7" y="261.0" font-size="12" text-anchor="middle">100</text>
+<line x1="306.0" y1="246.0" x2="306.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="306.0" y="261.0" font-size="12" text-anchor="middle">150</text>
+<line x1="56.0" y1="246.0" x2="61.0" y2="246.0" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="250.0" font-size="12" text-anchor="end">0</text>
+<line x1="56.0" y1="178.2" x2="61.0" y2="178.2" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="182.2" font-size="12" text-anchor="end">400</text>
+<line x1="56.0" y1="110.3" x2="61.0" y2="110.3" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="114.3" font-size="12" text-anchor="end">800</text>
+<line x1="56.0" y1="42.5" x2="61.0" y2="42.5" stroke="#000000" stroke-width="1.0"/>
+<text x="50.0" y="46.5" font-size="12" text-anchor="end">1200</text>
+<text x="181.0" y="278.0" font-size="12" text-anchor="middle">distance from the centre (mm)</text>
+<text x="18" y="140.0" font-size="12" text-anchor="middle" transform="rotate(-90 18 140.0)">nm/min</text>
+<path d="M72.8,47.9 L73.8,51.9 L74.7,55.5 L75.8,58.9 L76.8,62.1 L78.0,65.1 L79.1,67.8 L80.4,70.5 L81.6,72.9 L82.9,75.3 L84.3,77.6 L85.7,79.7 L87.2,81.8 L88.7,83.8 L90.3,85.7 L91.9,87.5 L93.5,89.3 L95.2,91.0 L97.0,92.7 L98.8,94.3 L100.6,95.9 L102.5,97.4 L104.5,98.9 L106.5,100.4 L108.5,101.8 L110.6,103.1 L112.7,104.5 L114.9,105.8 L117.2,107.0 L119.4,108.3 L121.8,109.5 L124.1,110.7 L126.6,111.8 L129.1,113.0 L131.6,114.1 L134.2,115.2 L136.8,116.2 L139.4,117.3 L142.2,118.3 L144.9,119.3 L147.7,120.3 L150.6,121.3 L153.5,122.2 L156.5,123.1 L159.5,124.0 L162.5,124.9 L165.7,125.8 L168.8,126.7 L172.0,127.6 L175.3,128.4 L178.6,129.2 L181.9,130.0 L185.3,130.9 L188.7,131.6 L192.2,132.4 L195.8,133.2 L199.4,134.0 L203.0,134.8 L206.7,135.6 L210.4,136.4 L214.2,137.2 L218.0,138.0 L221.9,138.9 L225.8,139.9 L229.8,140.9 L233.8,141.9 L237.9,143.0 L242.0,144.2 L246.2,145.5 L250.4,146.9 L254.7,148.4 L259.0,150.0 L263.4,151.7 L267.8,153.5 L272.2,155.3 L276.7,157.3 L281.3,159.4 L285.9,161.6 L290.5,163.8 L295.2,166.2 L300.0,168.5 L304.8,171.0" fill="none" stroke="#cc0000" stroke-width="1.8"/>
+<path d="M72.8,94.4 L73.8,96.3 L74.7,98.0 L75.8,99.7 L76.8,101.2 L78.0,102.6 L79.1,104.0 L80.4,105.3 L81.6,106.6 L82.9,107.8 L84.3,108.9 L85.7,110.0 L87.2,111.1 L88.7,112.1 L90.3,113.1 L91.9,114.0 L93.5,115.0 L95.2,115.9 L97.0,116.8 L98.8,117.6 L100.6,118.5 L102.5,119.3 L104.5,120.1 L106.5,120.9 L108.5,121.6 L110.6,122.4 L112.7,123.1 L114.9,123.8 L117.2,124.6 L119.4,125.2 L121.8,125.9 L124.1,126.6 L126.6,127.3 L129.1,127.9 L131.6,128.5 L134.2,129.2 L136.8,129.8 L139.4,130.4 L142.2,131.0 L144.9,131.6 L147.7,132.2 L150.6,132.7 L153.5,133.3 L156.5,133.9 L159.5,134.4 L162.5,135.0 L165.7,135.5 L168.8,136.0 L172.0,136.5 L175.3,137.1 L178.6,137.6 L181.9,138.1 L185.3,138.6 L188.7,139.1 L192.2,139.6 L195.8,140.1 L199.4,140.6 L203.0,141.1 L206.7,141.6 L210.4,142.1 L214.2,142.6 L218.0,143.1 L221.9,143.7 L225.8,144.3 L229.8,145.0 L233.8,145.7 L237.9,146.4 L242.0,147.2 L246.2,148.1 L250.4,149.1 L254.7,150.1 L259.0,151.3 L263.4,152.5 L267.8,153.8 L272.2,155.2 L276.7,156.6 L281.3,158.2 L285.9,159.9 L290.5,161.6 L295.2,163.4 L300.0,165.3 L304.8,167.3" fill="none" stroke="#0000cc" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="332.0" y="18.0" font-size="13" text-anchor="start" font-weight="bold">(b) Time to clear 1 µm</text>
+<rect x="376" y="34" width="250" height="212" fill="none" stroke="#000000" stroke-width="1"/>
+<line x1="376.0" y1="246.0" x2="376.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="376.0" y="261.0" font-size="12" text-anchor="middle">10</text>
+<line x1="426.0" y1="246.0" x2="426.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="426.0" y="261.0" font-size="12" text-anchor="middle">20</text>
+<line x1="476.0" y1="246.0" x2="476.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="476.0" y="261.0" font-size="12" text-anchor="middle">30</text>
+<line x1="526.0" y1="246.0" x2="526.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="526.0" y="261.0" font-size="12" text-anchor="middle">40</text>
+<line x1="576.0" y1="246.0" x2="576.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="576.0" y="261.0" font-size="12" text-anchor="middle">50</text>
+<line x1="626.0" y1="246.0" x2="626.0" y2="241.0" stroke="#000000" stroke-width="1.0"/>
+<text x="626.0" y="261.0" font-size="12" text-anchor="middle">60</text>
+<line x1="376.0" y1="246.0" x2="381.0" y2="246.0" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="250.0" font-size="12" text-anchor="end">0</text>
+<line x1="376.0" y1="197.8" x2="381.0" y2="197.8" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="201.8" font-size="12" text-anchor="end">1</text>
+<line x1="376.0" y1="149.6" x2="381.0" y2="149.6" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="153.6" font-size="12" text-anchor="end">2</text>
+<line x1="376.0" y1="101.5" x2="381.0" y2="101.5" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="105.5" font-size="12" text-anchor="end">3</text>
+<line x1="376.0" y1="53.3" x2="381.0" y2="53.3" stroke="#000000" stroke-width="1.0"/>
+<text x="370.0" y="57.3" font-size="12" text-anchor="end">4</text>
+<text x="501.0" y="278.0" font-size="12" text-anchor="middle">process temperature (°C)</text>
+<text x="338" y="140.0" font-size="12" text-anchor="middle" transform="rotate(-90 338 140.0)">min</text>
+<rect x="500.6" y="34" width="125.4" height="212" fill="#eeeeee"/>
+<text x="621.0" y="222.0" font-size="11" text-anchor="end" fill="#555555">over 2 times saturated:</text>
+<text x="621.0" y="236.0" font-size="11" text-anchor="end" fill="#555555">bubbles likely</text>
+<path d="M376.0,115.6 L388.5,120.6 L401.0,124.7 L413.5,128.2 L426.0,131.0 L438.5,133.2 L451.0,134.8 L463.5,135.8 L476.0,136.2 L488.5,136.1 L501.0,135.4 L513.5,134.1 L526.0,132.3 L538.5,129.9 L551.0,126.8 L563.5,123.1 L576.0,118.7 L588.5,113.5 L601.0,107.4 L613.5,100.5 L626.0,92.5" fill="none" stroke="#cc0000" stroke-width="1.8"/>
+<circle cx="476.0" cy="136.2" r="4" fill="#cc0000"/>
+<path d="M376.0,54.9 L388.5,74.3 L401.0,90.4 L413.5,103.7 L426.0,114.6 L438.5,123.6 L451.0,130.9 L463.5,136.9 L476.0,141.6 L488.5,145.2 L501.0,147.9 L513.5,149.7 L526.0,150.8 L538.5,151.1 L551.0,150.7 L563.5,149.7 L576.0,147.9 L588.5,145.4 L601.0,142.2 L613.5,138.2 L626.0,133.5" fill="none" stroke="#0000cc" stroke-width="1.8" stroke-dasharray="7 4"/>
+<circle cx="538.5" cy="151.1" r="4" fill="#0000cc"/>
+<line x1="56.0" y1="300.0" x2="86.0" y2="300.0" stroke="#cc0000" stroke-width="1.8"/>
+<text x="92.0" y="304.0" font-size="12" text-anchor="start">instant reaction, the default of the model</text>
+<line x1="330.0" y1="300.0" x2="360.0" y2="300.0" stroke="#0000cc" stroke-width="1.8" stroke-dasharray="7 4"/>
+<text x="366.0" y="304.0" font-size="12" text-anchor="start">slow reaction: an example, not a measurement</text>
+<text x="56.0" y="320.0" font-size="12" text-anchor="start" fill="#555555">dots: the shortest time of each</text>
+</svg>
