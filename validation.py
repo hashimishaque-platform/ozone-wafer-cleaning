@@ -1,7 +1,8 @@
 """Validation of the model against published measurements that were not used to build it, and a
 cross-check of every input against its source.
 
-    python3 validation.py      -> validation.json (tables on the page) and validation.svg (Figure 7)
+    python3 validation.py      -> validation.json (tables on the page), validation.svg (Figure 7) and
+                                  wafer_maps.svg (Figure 18)
 
 1. Solubility. Every measured Henry's law value for ozone in water in the compilation of
    Sander (2023), Atmos. Chem. Phys. 23, 10901, against the value the model uses (Burkholder et
@@ -14,13 +15,17 @@ cross-check of every input against its source.
 4. Heated wafer. The NEC patent (US 6,559,064) reports faster stripping when the wafer under cold
    ozone water is heated; the model has one temperature, so only the direction can be compared.
 5. The film. Mean film thickness against direct numerical simulation, and the wave regime.
+6. Wafer maps. The strip rate at each radius on four published maps of 200 mm wafers (MAPS below).
 """
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
+
 from dio3 import properties as P, decomposition as Dc, mechanism as M
-from dio3.calibration import LITERATURE, implied_yield
+from dio3.calibration import LITERATURE, implied_yield, slow_example
 from dio3.carbonate import total_carbonate
 from dio3.process import Process, simulate
 from dio3.resist import Resist
@@ -49,6 +54,42 @@ HENRY_MEASURED = [
 # MKS Instruments, 'Ozone Conversion' data sheet, rev. 10/22: half-life of ozone dissolved in water
 # at pH 7, "based on thermal decomposition, no wall effects"; concentration not stated.
 MKS_HALF_LIFE = [(15.0, 30.0), (20.0, 20.0), (25.0, 15.0), (30.0, 12.0), (35.0, 8.0)]
+
+# Four maps of 200 mm wafers by the University of Tsukuba and Ibaraki Prefecture, with the i-line resist IP3300
+# of Tokyo Ohka (the report with the stepped disc does not name its resist): the resist left (nm), or the strip
+# rate (nm/min), read from the printed figures every 5 mm and averaged over both sides of the wafer. The first
+# map was made with a plain pipe over an open film, the set-up that the model describes. The other three had a
+# disc close over the middle of the wafer that holds a layer of water. What a source does not state is assumed
+# and listed. No map was used to build or to calibrate the model.
+MAP_RADII = tuple(range(0, 100, 5))                      # mm
+MAP_START_NM = 1000.0                                    # resist at the start, as stated in the poster and the patent
+MAP_T = 298.15                                           # K; no source states the temperature, 25 C as in the calibration
+POSTER = 'https://www.science-academy.jp/showcase/12/pdf/P-075_showcase2013.pdf'
+MAPS = [
+    {'key': 'pipe', 'name': 'Pipe nozzle, no disc', 'ozone_mg_L': 140.0, 'rpm': 300.0, 'flow_lpm': 1.0, 'seconds': 90.0,
+     'source': 'Abe, University of Tsukuba, SAT Technology Showcase 2013, poster P-75, figure 2', 'url': POSTER,
+     'disc': 'none: open film', 'disc_radius_mm': None, 'not_stated': 'temperature', 'reading_nm_min': 7.0,
+     'left_nm': (507, 598, 721, 767, 810, 835, 851, 869, 881, 892, 905, 906, 911, 908, 925, 922, 928, 924, 930, 937)},
+    {'key': 'glass', 'name': 'Glass disc', 'ozone_mg_L': 140.0, 'rpm': 300.0, 'flow_lpm': 1.0, 'seconds': 90.0,
+     'source': 'the same poster and figure', 'url': POSTER,
+     'disc': '125 mm across, 2 mm above the wafer', 'disc_radius_mm': 62.5, 'not_stated': 'temperature', 'reading_nm_min': 7.0,
+     'left_nm': (110, 150, 444, 602, 701, 751, 765, 769, 769, 767, 771, 786, 798, 810, 815, 823, 824, 829, 843, 822)},
+    {'key': 'quartz', 'name': 'Quartz disc', 'ozone_mg_L': 104.0, 'rpm': 600.0, 'flow_lpm': 1.0, 'seconds': 40.0,
+     'source': 'University of Tsukuba, Japanese patent JP 5006111 B2, figure 4, the run without light',
+     'url': 'https://patents.google.com/patent/JP5006111B2/en',
+     'disc': '1 to 3 mm above the wafer, size not stated', 'disc_radius_mm': None,
+     'not_stated': 'temperature, flow (1 L/min taken, as in the poster)', 'reading_nm_min': 8.0,
+     'left_nm': (674, 675, 655, 653, 693, 719, 738, 758, 776, 786, 798, 803, 809, 818, 832, 844, 855, 866, 873, 887)},
+    {'key': 'stepped', 'name': 'Stepped disc', 'ozone_mg_L': 24.9, 'rpm': 300.0, 'flow_lpm': 1.0,
+     'source': 'Iso, Kato, Iwasawa, Ando, Ike and Abe, Ibaraki Prefecture Industrial Technology Center, report 42, '
+               'figure 12, ozone water without bubbles',
+     'url': 'https://www.itic.pref.ibaraki.jp/publication/doc/research/h25/vol42_05.pdf',
+     'disc': '125 mm across, 2 mm above the wafer in the middle and 0.5 mm further out', 'disc_radius_mm': 62.5,
+     'not_stated': 'temperature, resist, spin and flow (300 rpm and 1 L/min taken, from the flow tests with this nozzle, Abe 2014)',
+     'reading_nm_min': 2.0,                              # at 20 mm the curve is hidden behind another one
+     'rate_nm_min': (116.0, 107.4, 79.6, 65.5, None, 59.0, 57.5, 71.4, 67.1, 60.0, 53.8, 51.0, 49.7, 50.8, 54.9, 52.5, 51.9,
+                     50.5, 48.3, 46.4)},
+]
 
 
 def henry_measured(entry, T):
@@ -137,6 +178,45 @@ def film():
     return {'lambda_mid': Q * nu / (w ** 2 * r ** 5), 'threshold': 1e-7}
 
 
+def measured_rate(m, start_nm=MAP_START_NM):
+    """Strip rate at MAP_RADII, nm/min: as printed, or the resist removed over the time of the test."""
+    if 'rate_nm_min' in m:
+        return list(m['rate_nm_min'])
+    return [(start_nm - left) / (m['seconds'] / 60.0) for left in m['left_nm']]
+
+
+def modelled_rate(m, radii=MAP_RADII, T=MAP_T, **changes):
+    """The model at the settings of a map with the default resist, nm/min at the given radii (mm)."""
+    p = replace(Process(nozzle_ppm=m['ozone_mg_L'], rpm=m['rpm'], flow_lpm=m['flow_lpm'], T=T, diameter=0.2), **changes)
+    r = simulate(p, profile_radii=())
+    return [float(np.interp(x / 1000.0, r['film'].r, r['strip_rate'])) * 6e10 for x in radii]
+
+
+def wafer_maps():
+    """The model over the measurement at each radius from 10 mm outward (inside that the jet lands and the
+    model says nothing), the mean over the wafer weighted by area, and what the open settings could change."""
+    out = []
+    for m in MAPS:
+        measured, model = measured_rate(m), modelled_rate(m)
+        use = [i for i, x in enumerate(MAP_RADII) if x >= 10 and measured[i] is not None]
+        mean = lambda v: sum(v[i] * MAP_RADII[i] for i in use) / sum(MAP_RADII[i] for i in use)
+        ratio = {i: model[i] / measured[i] for i in use}
+        what_if = {'20 °C': mean(modelled_rate(m, T=293.15)) / mean(measured),
+                   '2 L/min': mean(modelled_rate(m, flow_lpm=2.0)) / mean(measured),
+                   'slow reaction': mean(modelled_rate(m, resist=slow_example())) / mean(measured)}
+        if 'left_nm' in m:
+            what_if['resist 3 % thicker at the start'] = mean(model) / mean(measured_rate(m, 1.03 * MAP_START_NM))
+        out.append({
+            **{k: v for k, v in m.items() if k not in ('left_nm', 'rate_nm_min', 'seconds')},
+            'rows': [{'r_mm': x, 'measured': measured[i], 'model': model[i] if x >= 10 else None, 'ratio': ratio.get(i)}
+                     for i, x in enumerate(MAP_RADII)],
+            'measured_mean': mean(measured), 'model_mean': mean(model), 'ratio_mean': mean(model) / mean(measured),
+            'ratio_min': min(ratio.values()), 'ratio_max': max(ratio.values()),
+            'ratio_mean_if': what_if,
+        })
+    return out
+
+
 def mechanism_constants():
     """Two constants where the compilation used (Lesko 2004) and Buxton et al. (1988) differ."""
     c0 = P.mol_per_m3(10.0) / 1e3
@@ -151,9 +231,10 @@ def mechanism_constants():
             'k_oh_ho2': M.K[i_ho2], 'k_oh_hco3': M.K[i_hco3]}
 
 
-def inputs(sol, hl, mech):
+def inputs(sol, hl, mech, maps):
     """Every input of the model, where it comes from, what it was checked against and the result."""
     acm = hl['acm']
+    ratios = sorted(m['ratio_mean'] for m in maps)
     return [
         {'item': "Ozone solubility (Henry's law)", 'value': '1.0 × 10⁻⁴ mol m⁻³ Pa⁻¹ at 25 °C, 2800 K',
          'source': 'Burkholder et al. (2019), JPL evaluation 19-5; listed by Sander (2023)',
@@ -189,10 +270,12 @@ def inputs(sol, hl, mech):
                    'twice the mean'},
         {'item': 'Transfer across the film', 'value': 'smooth laminar film, no waves', 'source': 'this model',
          'checked': 'Aoune and Ramshaw (1999); Burns and Jachuck (2005); Zhao (2020)',
-         'result': 'measured gas-liquid and liquid-solid transfer on spinning discs is higher than the smooth-film value, so the '
-                   'model gives a lower bound; the fitted yield absorbs part of the difference'},
+         'result': 'measured gas-liquid and liquid-solid transfer on spinning discs is higher than the smooth-film value. That '
+                   'speeds the uptake at the resist and the loss to the gas alike, so it does not make the model a safe lower bound'},
         {'item': 'Resist yield', 'value': '1.0 g of ozone per g of resist', 'source': 'calibration, three sources',
-         'checked': 'leave one out (below)', 'result': 'each source predicted within a factor of 1.6 from the other two'},
+         'checked': 'leave one out (Figure 7c); four wafer maps (Figure 18)',
+         'result': f"each source predicted within a factor of 1.6 from the other two, but on the wafer maps the model strips "
+                   f"{ratios[0]:.1f} to {ratios[-1]:.1f} times too fast"},
         {'item': 'Dussault et al. calibration point', 'value': '279 nm/min, megasonic gain 65 %',
          'source': 'Solid State Phenomena 219, 187 (2014)', 'checked': 'the paper',
          'result': 'corrected: 279 nm/min is for a negative resist with megasonics; the 65 % gain was measured on a positive '
@@ -311,12 +394,65 @@ def figure(sol, hl, loo, path):
     path.write_text(svg, encoding='utf-8')
 
 
+# ---------------------------------------------------------------- Figure 18
+def figure_maps(maps, path):
+    W, H = 640, 548
+    o = [f'<svg id="fig18" class="plot" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg" role="img" '
+         f'aria-label="Strip rate across 200 mm wafers, measured and modelled" font-family="{FONT}">',
+         f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>']
+    T = lambda x, y, s, size=12, a='middle', extra='': o.append(
+        f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{a}"{extra}>{s}</text>')
+    L = lambda x1, y1, x2, y2, c='#000000': o.append(
+        f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c}" stroke-width="1"/>')
+    for i, m in enumerate(maps):
+        X0, Y0 = 56 + 320 * (i % 2), 42 + 262 * (i // 2)
+        X1, Y1 = X0 + 250, Y0 + 168
+        top, ticks = (150.0, (0, 50, 100, 150)) if m['ozone_mg_L'] < 50 else (700.0, (0, 200, 400, 600))
+        xs = lambda r: X0 + (X1 - X0) * r / 100.0
+        ys = lambda v: Y1 - (Y1 - Y0) * v / top
+        T(X0 - 44, Y0 - 24, f"({'abcd'[i]}) {m['name']}", 13, 'start', ' font-weight="bold"')
+        T(X0 - 44, Y0 - 9, f"{m['ozone_mg_L']:g} mg/L, {m['rpm']:.0f} rpm, {m['flow_lpm']:g} L/min"
+          + (' (flow assumed)' if m['key'] == 'quartz' else ' (spin and flow assumed)' if m['key'] == 'stepped' else ''), 12, 'start')
+        if m['disc_radius_mm']:
+            o.append(f'<rect x="{X0}" y="{Y0}" width="{xs(m["disc_radius_mm"]) - X0:.1f}" height="{Y1 - Y0}" fill="#eeeeee"/>')
+            T(X0 + 6, Y1 - 6, 'under the disc', 11, 'start', ' fill="#555555"')
+        o.append(f'<rect x="{X0}" y="{Y0}" width="{X1 - X0}" height="{Y1 - Y0}" fill="none" stroke="#000000" stroke-width="1"/>')
+        for r in (0, 25, 50, 75, 100):
+            L(xs(r), Y1, xs(r), Y1 - 5); T(xs(r), Y1 + 15, str(r))
+        for v in ticks:
+            L(X0, ys(v), X0 + 5, ys(v)); T(X0 - 6, ys(v) + 4, str(v), 12, 'end')
+        T((X0 + X1) / 2, Y1 + 31, 'distance from the centre (mm)')
+        o.append(f'<text x="{X0 - 38}" y="{(Y0 + Y1) / 2}" font-size="12" text-anchor="middle" '
+                 f'transform="rotate(-90 {X0 - 38} {(Y0 + Y1) / 2})">nm/min</text>')
+        radii = [10 + i for i in range(91)]
+        line = [(xs(r), ys(v)) for r, v in zip(radii, modelled_rate(m, radii))]
+        o.append('<path d="M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in line) + '" fill="none" stroke="#cc0000" stroke-width="1.8"/>')
+        for q in m['rows']:
+            if q['measured'] is not None:
+                o.append(f'<circle cx="{xs(q["r_mm"]):.1f}" cy="{ys(q["measured"]):.1f}" r="3.2" fill="#000000"/>')
+        T(X1 - 6, Y0 + 16, f"model ÷ measured: {m['ratio_mean']:.1f}", 12, 'end')
+    y = H - 12
+    o.append(f'<circle cx="62" cy="{y - 4}" r="3.2" fill="#000000"/>')
+    T(72, y, 'measured, read from the printed figure', 12, 'start')
+    o.append(f'<line x1="330" y1="{y - 4}" x2="360" y2="{y - 4}" stroke="#cc0000" stroke-width="1.8"/>')
+    T(366, y, 'model, open film, default resist', 12, 'start')
+    o.append('</svg>')
+    svg = '\n'.join(o) + '\n'
+    assert '–' not in svg and '—' not in svg
+    path.write_text(svg, encoding='utf-8')
+
+
 if __name__ == '__main__':
-    sol, hl, loo, mech = solubility(), half_life_industry(), leave_one_out(), mechanism_constants()
+    sol, hl, loo, mech, maps = solubility(), half_life_industry(), leave_one_out(), mechanism_constants(), wafer_maps()
     out = {'solubility': sol, 'half_life': hl, 'leave_one_out': loo, 'heated_wafer': heated_wafer(), 'film': film(),
-           'mechanism': mech, 'inputs': inputs(sol, hl, mech)}
+           'mechanism': mech, 'wafer_maps': maps, 'inputs': inputs(sol, hl, mech, maps)}
     (here / 'validation.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     figure(sol, hl, loo, here / 'validation.svg')
+    figure_maps(maps, here / 'wafer_maps.svg')
+    for m in maps:
+        print(f"{m['name']}, {m['ozone_mg_L']:g} mg/L: measured {m['measured_mean']:.0f}, model {m['model_mean']:.0f} nm/min on average, "
+              f"ratio {m['ratio_mean']:.2f} ({m['ratio_min']:.2f} to {m['ratio_max']:.2f}); "
+              + ', '.join(f'{k}: {v:.2f}' for k, v in m['ratio_mean_if'].items()))
     s = out['solubility']
     print(f"solubility: {s['modern_n']} measurements since 1950, model/measured median {s['modern_median_ratio']:.2f}, "
           f"range {s['modern_min']:.2f} to {s['modern_max']:.2f}, {s['modern_within_20pct']} within 20 %")

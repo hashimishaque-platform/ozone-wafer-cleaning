@@ -86,14 +86,16 @@ each cited below. The checks compare it with published values and with exact sol
 much resist a given amount of ozone removes depends on the resist, so that one number is
 calibrated against published strip rates; with your own measurements you can calibrate it in
 the Resist box. No measured data, and no data from any research centre or company process, were
-used.
+used. On <a href="#maps">four published wafer maps</a> the model strips <span id="maps-short"></span> times too
+fast on average, so take the strip times on this page as the best case.
 </p>
 <p class="text small"><b>Contents.</b> <a href="#program">The program</a>, <a href="#window">process window</a>,
 <a href="#chemistry">chemistry</a>, <a href="#engineering">engineering</a>, <a href="#process">process</a>,
 <a href="#calibration">calibration</a>, <a href="#validation">validation</a>, <a href="#inputs">inputs checked</a>,
 <a href="#recent">recent work</a>, <a href="#rig">test rig</a>, <a href="#mechanical">mechanical design</a>,
 <a href="#choices">design choices</a>, <a href="#machine">a closed-loop machine</a>,
-<a href="#reaction">instant or slow reaction</a>, <a href="#checking">checks</a>,
+<a href="#reaction">instant or slow reaction</a>, <a href="#maps">published wafer maps</a>,
+<a href="#checking">checks</a>,
 <a href="#limitations">limitations</a>, <a href="#references">references</a>.</p>
 
 <hr>
@@ -403,6 +405,8 @@ but the quoted values do not state their concentration, and the rate law also sh
 temperature than they do. This is the largest open question; stage 1 of the test plan measures it.</li>
 <li><b>Strip rate (c).</b> The yield is fitted to two of the three sources and the third is
 predicted: each comes out within a factor of 1.6.</li>
+<li><b>Strip rate across the wafer.</b> This is where the model fails: on four published wafer maps it strips
+too fast at every radius (<a href="#maps">Figure 18</a>).</li>
 <li><b>Heated wafer.</b> With cold ozone water on a heated wafer the NEC patent reports 2 and 3 times
 the rate without heating; the model with the whole film at 60 and 80 °C gives 1.8 and 2.2 times. The
 direction is right and the gain smaller, as expected from a model with one temperature across the
@@ -411,8 +415,9 @@ film.</li>
 film thickness follows the formula used here, but that the film carries waves when Qν/(ω²r⁵) is
 below about 10⁻⁷. At the default settings it is 3.4 × 10⁻⁹ at mid-radius, so the real film is wavy,
 with peaks up to twice the mean. Measured gas-liquid and liquid-solid transfer on spinning discs is
-higher than for a smooth film (Aoune and Ramshaw 1999; Burns and Jachuck 2005; Zhao 2020), so the
-transfer in the model is a lower bound; the fitted yield takes up part of the difference.</li>
+higher than for a smooth film (Aoune and Ramshaw 1999; Burns and Jachuck 2005; Zhao 2020). Waves would speed
+the uptake at the resist and the loss to the gas alike, so the smooth film is not a safe lower bound for the
+strip rate.</li>
 </ul>
 </div>
 <div class="fig"><!--VALIDATION--></div>
@@ -739,8 +744,8 @@ strip; AIT-607 decides between reclaim and drain.</p>
 clear is the thickness over the strip rate of the slowest point, with resist on the whole wafer. If the model
 follows the resist as it clears, <span id="followed"></span>, because the clear middle no longer takes ozone and
 the edge gets more. The longer time is the one quoted here: it is the more cautious one, and nobody has measured
-that speed-up. The open tool
-has the supply and the recovery units of the machine, and its operating point comes from the same search over 1800
+that speed-up. Even so it is a best case: on <a href="#maps">published wafer maps</a> the model strips too fast. The
+open tool has the supply and the recovery units of the machine, and its operating point comes from the same search over 1800
 settings; only the gas over the film and the exhaust rate differ. The exhaust rates are inputs, 100 m³/h for an open
 chamber and 10 m³/h for the closed one, so the difference in exhaust air is an assumption and not a result. For
 single-wafer SPM only the chemicals are given (ACM Research). The assumptions are listed at the end of this
@@ -866,8 +871,9 @@ the quartz and drip. The carrier ring is heated to the film temperature and the 
 it.</li>
 <li><b>Ozone in the gap.</b> About 5 % ozone by volume sits in the gap. The enclosure is purged,
 ambient monitors trip the interlock, and the lift does not open until the gap has been purged.</li>
-<li><b>The model.</b> The decay law at 100 mg/L is the main open question (Figure 7b), and the
-smooth-film transfer is a lower bound. Both are measured with the rig before a machine is built.</li>
+<li><b>The model.</b> It strips too fast on every published wafer map (<a href="#maps">Figure 18</a>), and the
+decay law at 100 mg/L is open (Figure 7b). Both are measured, on coupons and with the rig, before a machine is
+built.</li>
 </ul>
 
 <h3>What is new in the machine</h3>
@@ -919,12 +925,52 @@ one no faster at all.
 </p>
 </div>
 
+<h2 id="maps">Published wafer maps</h2>
+<div class="text">
+<p>
+Figure 18 and the table set the model beside four published maps of the strip rate on 200 mm wafers, radius by
+radius. They come from one group (University of Tsukuba and Ibaraki Prefecture) and, where it is named, one i-line
+resist (IP3300 of Tokyo Ohka), and none was used to build or to calibrate the model. <b>The model strips too fast on all four, and at every radius:</b>
+<span id="maps-list"></span>.
+</p>
+</div>
+<div class="fig"><!--MAPS--></div>
+<p class="caption text"><b>Figure 18.</b> Strip rate across 200 mm wafers: measured (dots, read from the printed
+figures and averaged over both sides) and modelled with the default resist (red), from 10 mm outward. Each panel gives
+the mean of the model over the mean of the measurement, weighted by area. Grey: under the disc that holds water over
+the wafer; the size of the quartz disc in (c) is not stated.</p>
+<div class="scroll"><table class="data" id="maps-table" aria-label="Measured and modelled strip rate at each radius"></table></div>
+<div class="scroll"><table class="data l" id="maps-sources" aria-label="Sources and settings of the wafer maps"></table></div>
+<div class="text">
+<p>
+<b>Not the same set-up.</b> In (b) to (d) a disc sits 0.5 to 3 mm above the middle of the wafer. It holds a
+layer of water several times thicker than a free film, and water that has already reacted flows back inside it
+(Kobayashi and Abe 2013, from the abstract). The model has a thin open film, so under the disc it does not apply. Map
+(a) has no disc: a plain pipe over an open film is just what the model describes, and there it does worst.
+</p>
+<p>
+<b>What the open settings could change.</b> No source gives the temperature. At 20 instead of 25 °C the model would be
+about a tenth slower. If the resist was 3 % thicker at the start than the stated 1 µm, the mean ratio of (a) would fall
+from <span id="maps-a"></span>. The slow reaction of the section above does not close the gap either: it gives
+<span id="maps-a-slow"></span>. So the gap is real, and its cause is not known. On three of the four maps the ratio grows towards
+the edge, and it is largest at the highest ozone level, as if ozone ran out on the way faster than the model says. Bubbles, waves, a faster decay
+next to the dissolving resist, or a film that breaks into rivulets on the resist would all do that.
+</p>
+<p>
+<b>What it means.</b> The minutes on this page are the best case, not a forecast. Comparing two tools is safer, because
+both carry the same kind of error, but the error is largest at the edge, and the edge sets the time. So a real film
+with resist has to be measured before anything is built on these numbers.
+</p>
+</div>
+
 <h2 id="checking">Checks</h2>
 <p class="text">The Python version of this model (in the repository) runs the same checks as tests.</p>
 <div class="scroll"><table class="data" id="checks" aria-label="Checks"></table></div>
 
 <h2 id="limitations">Limitations</h2>
 <ul class="text">
+<li>On four published wafer maps the model strips 1.3 to 6.4 times too fast on average, most of all near the edge
+(Figure 18). The strip times are a best case, not a forecast.</li>
 <li>The film is a steady, smooth, laminar film; inertia near the centre and waves are left out,
 and the zone under the nozzle (r &lt; 10 mm) is not modelled.</li>
 <li>Water and wafer are at one temperature; a heated wafer under cooler water is not modelled.</li>
@@ -947,6 +993,8 @@ nozzles is in the Python package only.</li>
 <h2 id="references">References</h2>
 <ol class="text small">
 <li>Abe, H., Iwamoto, H., Toshima, T., Iino, T. and Gale, G. W. (2003). Novel photoresist stripping using ozone/vaporized water mixture. IEEE Trans. Semicond. Manuf. 16, 401-408.</li>
+<li>Abe, Y. (University of Tsukuba) (2013). Development of an ozone-water cleaning system with a disc-shaped nozzle (in Japanese). SAT Technology Showcase 2013, poster P-75. <a href="https://www.science-academy.jp/showcase/12/pdf/P-075_showcase2013.pdf" target="_blank" rel="noopener">science-academy.jp</a></li>
+<li>Abe, Y. (University of Tsukuba) (2014). Development of a semiconductor cleaning system with high-concentration ozone water (in Japanese). SAT Technology Showcase 2014, poster P-76. <a href="https://www.science-academy.jp/showcase/13/pdf/P-076_showcase2014.pdf" target="_blank" rel="noopener">science-academy.jp</a></li>
 <li>Aoune, A. and Ramshaw, C. (1999). Process intensification: heat and mass transfer characteristics of liquid films on rotating discs. Int. J. Heat Mass Transfer 42, 2543-2556.</li>
 <li>Applied Materials. US Patent 11,114,350 B2 (priority 2019, granted 2021): photomask resist removed by a plasma of water vapour, then of O₃ or O₂.</li>
 <li>Bader, H. and Hoigné, J. (1981). Determination of ozone in water by the indigo method. Water Res. 15, 449-456.</li>
@@ -970,10 +1018,12 @@ nozzles is in the Python package only.</li>
 <li>Haynes, W. M. (ed.) (2016). CRC Handbook of Chemistry and Physics, 97th ed. CRC Press.</li>
 <li>Heit, G. and Braun, A. M. (1997). VUV-photolysis of aqueous systems: spatial differentiation between volumes of primary and secondary reactions. Water Sci. Technol. 35, 25-30.</li>
 <li>ISA (2009). ANSI/ISA-5.1-2009, Instrumentation symbols and identification. International Society of Automation.</li>
+<li>Iso, Kato, Iwasawa, Ando, Ike and Abe (fiscal 2013). Study on cleaning with ozone and ultraviolet light (in Japanese). Ibaraki Prefecture Industrial Technology Center, research report no. 42. <a href="https://www.itic.pref.ibaraki.jp/publication/doc/research/h25/vol42_05.pdf" target="_blank" rel="noopener">itic.pref.ibaraki.jp</a></li>
 <li>Johnson, P. N. and Davis, R. A. (1996). Diffusivity of ozone in water. J. Chem. Eng. Data 41, 1485-1487.</li>
 <li>Kawaguchi, M. N., Zhu, J., Fischer, C., Man, X., Bandarapu, B. and Kon, S. (2017). Thermally activated gas-phase chemical reactions in a single-wafer wet clean process. 232nd ECS Meeting, National Harbor.</li>
 <li>Kell, G. S. (1975). Density, thermal expansivity, and compressibility of liquid water from 0 to 150 °C. J. Chem. Eng. Data 20, 97-105.</li>
 <li>Kestin, J., Sokolov, M. and Wakeham, W. A. (1978). Viscosity of liquid water in the range −8 °C to 150 °C. J. Phys. Chem. Ref. Data 7, 941-948.</li>
+<li>Kobayashi, M. and Abe, Y. (2013). Study on the flow structure between rotating disks for semiconductor photoresist stripping using high concentrated ozone water. Trans. Jpn. Soc. Mech. Eng. B 79, 1915-1926 (in Japanese). Used from the abstract.</li>
 <li>Lee, J., Park, K. and Lim, S. (2008). Improvement of photoresist removal efficiency in ozonated water cleaning system. J. Ind. Eng. Chem. 14, 100-104. Used from the abstract.</li>
 <li>Lesko, T. M. (2004). Chemical effects of acoustic cavitation. PhD thesis, California Institute of Technology, chapter 5, table 1.</li>
 <li>Levanov, A. V., Isaikina, O. Ya., Tyutyunnik, A. N., Antipenko, E. E. and Lunin, V. V. (2016). Molar absorption coefficient of ozone in aqueous solutions. J. Anal. Chem. 71, 549-553.</li>
@@ -1006,6 +1056,7 @@ nozzles is in the Python package only.</li>
 <li>Sumco, Echo Giken and Chlorine Engineers. US Patent 7,678,200 (priority 2002): ozone water for cleaning; half-life of ozone in pure water 10 to 30 min.</li>
 <li>SUSS MicroTec Photomask Equipment (Dattilo, Dietze and Singh). US Patent 11,358,172 B2 (priority 2015; published as US 2017/0087585 A1, granted 2022): substrate treatment with an aqueous medium exposed to UV light.</li>
 <li>Takahashi, M., Ishikawa, H., Asano, T. and Horibe, H. (2012). Effect of microbubbles on ozonized water for photoresist removal. J. Phys. Chem. C 116, 12578-12583.</li>
+<li>University of Tsukuba (Abe, Y., Fujimori, K. and Ike, M.). Photoresist removal device. Japanese Patent JP 5006111 B2 (filed 2007, granted 2012). <a href="https://patents.google.com/patent/JP5006111B2/en" target="_blank" rel="noopener">patents.google.com</a></li>
 <li>Viallon, J., Lee, S., Moussay, P., Tworek, K., Petersen, M. and Wielgosz, R. I. (2015). Accurate measurements of ozone absorption cross-sections in the Hartley band. Atmos. Meas. Tech. 8, 1245-1257.</li>
 <li>Yamamoto, M., Taki, T., Sunada, T., Shikama, T., Nagaoka, S., Umemoto, H. and Horibe, H. (2018). Removal of polymers for KrF and ArF photoresist using hydrogen radicals containing a small amount of oxidizing radicals. J. Photopolym. Sci. Technol. 31, 419-424.</li>
 <li>Zhang, X., Wang, W., Chen, F. et al. (ACM Research (Shanghai)). Method and apparatus for removing particles or photoresist on substrates. US Patent 12,334,367 B2 (priority 2020, granted 2025).</li>
@@ -1634,6 +1685,27 @@ function showReaction() {
   $('coupon-slow').textContent = REACTION.slow.coupon_2000_over_100_rpm.toFixed(1);
 }
 
+// ---------------------------------------------------------------- published wafer maps
+function showMaps() {
+  const maps = VALID.wafer_maps, one = (x) => x.toFixed(1), nm = (x) => (x === null ? '' : fmt(x, 3));
+  const means = maps.map((m) => m.ratio_mean).sort((a, b) => a - b);
+  $('maps-short').textContent = `${one(means[0])} to ${one(means[means.length - 1])}`;
+  const parts = maps.map((m) => `${one(m.ratio_mean)} times with the ${m.name.split(',')[0].toLowerCase()} at ${fmt(m.ozone_mg_L)} mg/L`);
+  $('maps-list').textContent = `on average ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+  const a = maps[0], what = a.ratio_mean_if;
+  $('maps-a').textContent = `${one(a.ratio_mean)} to ${one(what['resist 3 % thicker at the start'])}`;
+  $('maps-a-slow').textContent = one(what['slow reaction']);
+  let h = '<tr><th rowspan="2" class="l">Radius (mm)</th>' + maps.map((m, i) => `<th colspan="3">(${'abcd'[i]}) ${m.name}, ${fmt(m.ozone_mg_L)} mg/L</th>`).join('') + '</tr><tr>' +
+    maps.map(() => '<th style="text-align:right">measured</th><th>model</th><th>ratio</th>').join('') + '</tr>';
+  a.rows.forEach((row, i) => {
+    h += `<tr><td>${row.r_mm}</td>` + maps.map((m) => { const q = m.rows[i]; return `<td>${q.measured === null ? 'hidden' : nm(q.measured)}</td><td>${nm(q.model)}</td><td>${q.ratio === null ? '' : one(q.ratio)}</td>`; }).join('') + '</tr>';
+  });
+  h += '<tr><td><b>Mean, 10 to 95</b></td>' + maps.map((m) => `<td><b>${nm(m.measured_mean)}</b></td><td><b>${nm(m.model_mean)}</b></td><td><b>${one(m.ratio_mean)}</b></td>`).join('') + '</tr>';
+  $('maps-table').innerHTML = h;
+  $('maps-sources').innerHTML = '<tr><th>Map</th><th>Source</th><th>Disc over the wafer</th><th>Not stated, so assumed</th><th>Reading error (nm/min)</th></tr>' +
+    maps.map((m, i) => `<tr><td>(${'abcd'[i]}) ${m.name}</td><td><a href="${m.url}" target="_blank" rel="noopener">${m.source}</a></td><td>${m.disc}</td><td>${m.not_stated.replace('temperature', 'temperature (25 °C taken)')}</td><td>± ${fmt(m.reading_nm_min)}</td></tr>`).join('');
+}
+
 // ---------------------------------------------------------------- run
 let job = 0;
 function compute() {
@@ -1697,6 +1769,7 @@ function init() {
   showInputs();
   showMachine();
   showReaction();
+  showMaps();
   compute();
 }
 init();

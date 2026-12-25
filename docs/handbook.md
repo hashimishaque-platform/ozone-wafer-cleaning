@@ -12,6 +12,8 @@ Three rules hold everywhere:
 - "Open process" means the test rig at its default settings: ozone water on a spinning wafer under room air. "Open tool" means the same under room air, but with the supply, the recovery units and the search of the machine. "Closed loop" or "the machine" means the new design with a lid.
 - Results are for 1 µm of resist on a 300 mm wafer, unless 200 mm is stated, plus a 30 s rinse.
 
+One warning belongs before all numbers. On four published wafer maps the model strips 1.3 to 6.4 times too fast on average. The strip times in this handbook are therefore a best case and not a forecast; the comparisons between tools are safer than the minutes. The section on checks shows the maps.
+
 | Unit | Meaning |
 | --- | --- |
 | mg/L | Milligrams of dissolved ozone per litre of water; the same as ppm by weight |
@@ -268,7 +270,7 @@ with D the diffusivity of ozone and ν the kinematic viscosity of water (both m�
 
 ### 12. What the model leaves out
 
-- **Waves.** Real films on spinning discs are wavy and transfer more than a smooth film, so the model is a lower bound; the fitted yield absorbs part of the difference.
+- **Waves.** Real films on spinning discs are wavy and transfer more than a smooth film, both to the resist and to the gas above. So the smooth film is not a safe lower bound for the strip rate; against published wafer maps the model is too fast.
 - **The centre.** Inside 10 mm the jet lands and inertia matters, so that zone is not modelled.
 - **The gas.** The gas above the film is taken as uniform at one ozone content, with no resistance on the gas side and no bubbles.
 - **The resist.** Its chemistry is reduced to one yield and, if wanted, one rate constant, which must be measured for each resist. A hardened crust is not modelled.
@@ -276,7 +278,7 @@ with D the diffusivity of ozone and ν the kinematic viscosity of water (both m�
 
 ## How the model was checked
 
-Every input was checked against its source, and the model was tested against published measurements of solubility, decay, film thickness and strip rate. It predicts each published strip rate within a factor of 1.6 from the other two. Its weakest point is decay at high concentration, which the test rig measures first.
+Every input was checked against its source, and the model was tested against published measurements of solubility, decay, film thickness and strip rate. It predicts each published mean strip rate within a factor of 1.6 from the other two. Its weakest point is the strip rate across the wafer: on four published maps it is too fast at every radius. Decay at high concentration is the second open point.
 
 ### Inputs against their sources
 
@@ -290,7 +292,7 @@ Every input was checked against its source, and the model was tested against pub
 | Water density and viscosity | Kell (1975); Kestin et al. (1978) | CRC Handbook | Within 0.02 % and 0.4 % |
 | pH and resistivity | Carbonate constants (Stumm and Morgan 1996) | Water in contact with air; pure water (Light et al. 2005) | pH 5.60; 18.23 MΩ cm against 18.19 |
 | Film thickness | Emslie, Bonner and Peck (1958) | Lepehin and Riabchuk correlation; simulations and experiments of Stafford et al. (2024) | Same coefficient. The mean thickness follows the formula, but the film is wavy at these settings, with peaks up to twice the mean |
-| Transfer across the film | Smooth layered film | Spinning-disc measurements (Aoune and Ramshaw 1999; Burns and Jachuck 2005; Zhao 2020) | Measured transfer is higher, so the model is a lower bound |
+| Transfer across the film | Smooth layered film | Spinning-disc measurements (Aoune and Ramshaw 1999; Burns and Jachuck 2005; Zhao 2020) | Measured transfer is higher, to the resist and to the gas alike; this does not make the model a safe lower bound |
 | Ozone absorption near 260 nm | 3000 L mol⁻¹ cm⁻¹ | Levanov et al. (2016) | 2992 ± 71 measured; this sets the dissolved-ozone monitors |
 | Generator gas | Up to 300 g/Nm³ (De Smedt et al. 2002) | MKS SEMOZON data | Current generators exceed 400 g/Nm³ |
 
@@ -308,7 +310,25 @@ Together the three sources imply 0.8 to 1.6 g of ozone per gram of resist. The m
 
 ### A heated wafer
 
-The NEC patent reports 2 and 3 times the strip rate with a heated wafer. With the whole film at 60 and 80 °C, the model gives 1.8 and 2.2 times. So the model captures the trend and is a little conservative.
+The NEC patent reports 2 and 3 times the strip rate with a heated wafer. With the whole film at 60 and 80 °C, the model gives 1.8 and 2.2 times. So the model captures the trend with a smaller gain. With the slow reaction of section 11 of the equations it gives 2.2 and 2.9 times.
+
+### Across the wafer: four published maps
+
+This is where the model fails. The University of Tsukuba and Ibaraki Prefecture have published how much resist ozone water removes at each radius of a 200 mm wafer. The values were read from the printed figures every 5 mm and averaged over both sides of the wafer; none was used to build or calibrate the model. The table gives measured / modelled strip rates in nm/min, and the mean from 10 to 95 mm weighted by area:
+
+| Map | Settings | 10 mm | 30 mm | 50 mm | 70 mm | 95 mm | Mean | Model ÷ measured |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pipe nozzle, open film ([Abe 2013](https://www.science-academy.jp/showcase/12/pdf/P-075_showcase2013.pdf)) | 140 mg/L, 300 rpm, 1 L/min | 186 / 652 | 99 / 479 | 63 / 423 | 50 / 389 | 42 / 359 | 63 / 407 | 6.4 |
+| Glass disc (same poster) | 140 mg/L, 300 rpm, 1 L/min | 371 / 652 | 157 / 479 | 153 / 423 | 123 / 389 | 119 / 359 | 136 / 407 | 3.0 |
+| Quartz disc ([JP 5006111 B2](https://patents.google.com/patent/JP5006111B2/en)) | 104 mg/L, 600 rpm, 1 L/min assumed | 518 / 659 | 393 / 484 | 303 / 426 | 252 / 391 | 170 / 358 | 269 / 409 | 1.5 |
+| Stepped disc ([Iso et al.](https://www.itic.pref.ibaraki.jp/publication/doc/research/h25/vol42_05.pdf)) | 24.9 mg/L, 300 rpm and 1 L/min assumed | 80 / 116 | 58 / 85 | 54 / 75 | 55 / 69 | 46 / 64 | 54 / 72 | 1.3 |
+
+![Strip rate across 200 mm wafers, measured and modelled](../wafer_maps.svg)
+
+- **The disc.** Three maps were made with a disc 0.5 to 3 mm above the middle of the wafer. It holds a layer of water several times thicker than a free film, and water that has already reacted flows back inside it (Kobayashi and Abe 2013, from the abstract). The model has a thin open film, so under the disc it does not apply. The first map has no disc. It is the set-up the model describes, and there the model does worst.
+- **Settings that are not stated.** The temperature is missing everywhere; 25 °C is taken. At 20 °C the model would be about a tenth slower. A resist 3 % thicker at the start than the stated 1 µm would bring the first ratio from 6.4 down to 4.9.
+- **A slow reaction** does not explain the gap: with the example of section 11 the ratios stay between 1.4 and 6.9.
+- **What the maps point to.** On three of the four the ratio grows towards the edge, and it is largest at the highest ozone level, as if ozone ran out on the way faster than the model says. Bubbles, waves, a faster decay next to the dissolving resist, or a film that breaks into rivulets on the resist would all do that. The cause is not known.
 
 ### What the checks corrected
 
@@ -318,11 +338,11 @@ The NEC patent reports 2 and 3 times the strip rate with a heated wafer. With th
 
 ### Automated tests
 
-Forty-four tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, and that the open tool and the machine go through the same search.
+Fifty tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, that the comparison with the wafer maps can be repeated from the values read, and that the open tool and the machine go through the same search.
 
 ### What this means
 
-The model is good for comparing designs and for choosing settings, and for absolute strip rates within about a factor of 1.6. Both known weak points make it pessimistic rather than optimistic: the smooth film underestimates transfer, and at 100 mg/L its decay is faster than the quoted half-lives. Stage 1 and stage 3 of the rig measure exactly these.
+The model is good for comparing designs and for seeing which setting matters, not for forecasting minutes. It meets three published mean rates within a factor of 1.6, but on wafer maps it is too fast by 1.3 to 6.4 times, most of all near the edge, and the edge sets the time to clear. Its decay law errs the other way: at 100 mg/L it is faster than the quoted half-lives, but on a wafer that hardly counts, because the water stays for less than a second. So a real film with resist has to be measured before anything is built on these numbers.
 
 ## The test rig
 
@@ -636,7 +656,8 @@ The biggest open question is how fast ozone decays at 100 mg/L; the biggest engi
 | Bubbles (S = 1.73 at the nozzle) | Bubbles at the nozzle or in the film give an uneven strip or defects | The limit is S ≤ 2. Stage 1 measures the loss from nozzle to drain, with a bubble trap watched. S can be lowered with a warmer contactor or less gas |
 | Film break-up (27 µm at the edge) | Rivulets on a water-repelling resist leave dry patches | Stage 2 with the film sensor finds the real limit. Fall-back: a lower speed or a little more flow |
 | Decay at 100 mg/L | The model decays faster than the quoted half-lives: 0.8 min against about 15 min at 90 mg/L and pH 7 | Stage 1, stop-flow cell at pH 4, 5.6 and 7 and 20 to 60 °C. A slower real decay would only help |
-| Transfer across a wavy film | Real waves transfer more, so the model is pessimistic | Stages 2 and 3 |
+| The strip is slower than the model | On published wafer maps the model is too fast by 1.3 to 6.4 times, most of all near the edge | Coupons first, then stages 2 and 3 on 200 mm; if the mean misses by more than 20 % without new fitting, the model is repaired before the design goes on |
+| Transfer across a wavy film | Waves bring more ozone to the resist and lose more to the gas | Stages 2 and 3 |
 | Yield depends on the resist | i-line resists strip faster than KrF, and ArF slowest (Abe et al. 2003) | Calibrate on the customer's resist in stage 3 |
 | Slow reaction at the resist | Spin and lid help less than the model says, and the best temperature is higher (section 11 of the equations) | A coupon spinning in ozone water at 100 to 2000 rpm and 15 to 40 °C, before the rig |
 | Contactor size | An approach of 0.9 needs about four theoretical stages | A long counterflow module; measure the approach in stage 1 |
@@ -762,7 +783,7 @@ What is left is output: 2.28 instead of 2.46 min is about 8 % more strip work pe
 
 ## Sources
 
-The model's 65 literature references, with authors, journals and years, are listed in the project README and on the project page. The pages below were opened for the facts on filing, fees, law and the market.
+The model's 70 literature references, with authors, journals and years, are listed in the project README and on the project page. The pages below were opened for the facts on filing, fees, law and the market.
 
 - [USPTO, micro entity status](https://www.uspto.gov/PatentMicroentity): the gross income limit of $262,380 from 15 September 2026
 - [§ 3 GebrMG](https://www.gesetze-im-internet.de/gebrmg/__3.html), [§ 52 PatG](https://www.gesetze-im-internet.de/patg/__52.html) and [§ 18 ArbnErfG](https://www.gesetze-im-internet.de/arbnerfg/__18.html)

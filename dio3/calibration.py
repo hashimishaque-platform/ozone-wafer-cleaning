@@ -17,7 +17,9 @@ setting, so the missing ones are assumed and shown here):
   nm/min. This point is the weakest of the three.
 
 With these assumptions the three sources imply 0.8 to 1.6 g of ozone per g of resist. The
-default is 1.0 g/g, which reproduces all three within their uncertainty (see the tests).
+default is 1.0 g/g, which reproduces all three within their uncertainty (see the tests). On four
+published wafer maps, which were not used here, the model with this yield strips 1.3 to 6.4 times
+too fast on average (validation.py), so its strip times are a best case.
 """
 import math
 

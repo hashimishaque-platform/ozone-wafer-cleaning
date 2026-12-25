@@ -3,7 +3,7 @@
 
     python3 make_data.py                   -> checks.json and mechanism.json (from the Python package)
     python3 rig.py                         -> rig.svg (Figure 8, the test rig)
-    python3 validation.py                  -> validation.json, validation.svg (Figure 7)
+    python3 validation.py                  -> validation.json, validation.svg (Figure 7), wafer_maps.svg (Figure 18)
     python3 machine.py; python3 machine_pid.py   -> machine.json, machine_space.svg, machine_pid.svg
     python3 reaction.py                    -> reaction.json, reaction.svg (Figure 17)
     python3 cad/rig_cad.py; cad/drawings.py; cad/module_cad.py; cad/module_section.py  -> cad/*.step, cad/*.svg
@@ -106,7 +106,7 @@ def build(home, full):
     svg = lambda name: (here / name).read_text(encoding='utf-8').strip()
     for mark, name in (('<!--RIG-->', 'rig.svg'), ('<!--VALIDATION-->', 'validation.svg'),
                        ('<!--MACHINE_PID-->', 'machine_pid.svg'), ('<!--MACHINE_SPACE-->', 'machine_space.svg'),
-                       ('<!--REACTION-->', 'reaction.svg')):
+                       ('<!--REACTION-->', 'reaction.svg'), ('<!--MAPS-->', 'wafer_maps.svg')):
         assert page.count(mark) == 1, f'placeholder {mark} missing'
         page = page.replace(mark, svg(name))
     for name in re.findall(r'<!--CAD:([a-z_]+)-->', page):
@@ -122,7 +122,7 @@ def build(home, full):
     page = page.replace('/*CHECKS*/', json.dumps(checks, ensure_ascii=False))
     page = page.replace('/*MECH*/', json.dumps(mech))
     valid = json.loads((here / 'validation.json').read_text(encoding='utf-8'))
-    page = page.replace('/*VALID*/', json.dumps({'inputs': valid['inputs']}, ensure_ascii=False))
+    page = page.replace('/*VALID*/', json.dumps({k: valid[k] for k in ('inputs', 'wafer_maps')}, ensure_ascii=False))
     machine = json.loads((here / 'machine.json').read_text(encoding='utf-8'))
     machine.pop('search', None)
     page = page.replace('/*MACHINE*/', json.dumps(machine, ensure_ascii=False))
