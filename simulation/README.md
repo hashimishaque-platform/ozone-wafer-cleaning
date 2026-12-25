@@ -106,7 +106,9 @@ and 7.22 min for the same three cases.
 It is not a flow simulation (CFD). The film is the one-dimensional film model of the project, and
 the water and gas tracers only illustrate the paths. On screen the film is drawn 50 times thicker
 and the rotation 30 times slower, so that both can be seen. Like the rest of the project, it is a
-model from published equations and data; the machine has not been built.
+model from published equations and data; the machine has not been built. On published wafer maps the
+model strips 1.3 to 6.4 times too fast on average (see the main README), so take its times as a best
+case.
 
 ## Files
 

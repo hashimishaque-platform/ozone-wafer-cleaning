@@ -26,6 +26,10 @@ Two things keep it honest:
 - The **checks** compare the model with exact solutions and with the values it was built from.
 - The **validation** compares it with published measurements that were *not* used to build it.
 
+**The strip times are a best case, not a forecast.** On four published maps of 200 mm wafers the model
+strips 1.3 to 6.4 times too fast on average (see "Does it agree with measurements?"). Comparing two
+tools is safer than trusting the minutes, because both carry the same kind of error.
+
 One number is fitted: how much resist a gram of ozone removes. That depends on the resist, so I
 calibrated it against published strip rates, and you can calibrate it to your own. I used no
 unpublished data and nothing from any company or research centre.
@@ -137,10 +141,29 @@ two tables on the page).
   know yet which is right, so stage 1 of the test plan measures exactly this.
 - **Strip rate:** the yield fitted to two of the three published sources predicts the third
   within a factor of 1.6.
+- **Wafer maps** are where the model fails. It strips too fast on all four that I could read, and at
+  every radius (Figure 18 on the page).
 - **Heated wafer:** the NEC patent reports 2 and 3 times the rate. The model with the whole film
   at 60 and 80 °C gives 1.8 and 2.2 times.
 - **Film:** direct simulation and experiments (Stafford et al. 2024) confirm the mean thickness.
-  They also show waves at these settings, so my smooth-film transfer is a lower bound.
+  They also show waves at these settings. Waves speed the uptake at the resist and the loss to the
+  gas alike, so a smooth film is not a safe lower bound for the strip rate.
+
+Measured and modelled strip rate on 200 mm wafers, in nm/min, at five of the twenty radii:
+
+| Map | Ozone | 10 mm | 30 mm | 50 mm | 70 mm | 95 mm | Model ÷ measured, mean |
+|---|---|---|---|---|---|---|---|
+| Pipe nozzle, open film (Abe 2013) | 140 mg/L | 186 / 652 | 99 / 479 | 63 / 423 | 50 / 389 | 42 / 359 | 6.4 |
+| Glass disc over the wafer (Abe 2013) | 140 mg/L | 371 / 652 | 157 / 479 | 153 / 423 | 123 / 389 | 119 / 359 | 3.0 |
+| Quartz disc (Tsukuba patent) | 104 mg/L | 518 / 659 | 393 / 484 | 303 / 426 | 252 / 391 | 170 / 358 | 1.5 |
+| Stepped disc (Iso et al.) | 24.9 mg/L | 80 / 116 | 58 / 85 | 54 / 75 | 55 / 69 | 46 / 64 | 1.3 |
+
+Three of the maps come with a caveat: a disc sat 0.5 to 3 mm above the middle of the wafer and held a
+layer of water there, while my model has a thin open film. The first map has no such excuse. It is a
+plain pipe over an open film, exactly what the model describes, and it is the worst of the four.
+Missing settings (temperature everywhere, flow or spin for the last two) are assumed and listed in
+`validation.py`; none of them closes the gap. On three of the four the ratio grows towards the edge, as
+if ozone ran out on the way faster than the model says. I do not know why yet.
 
 Going back to every source also caught mistakes of my own. The Dussault calibration point was
 wrong (it is a negative resist, with megasonics), and two rate constants of the radical mechanism
@@ -253,7 +276,7 @@ python3 -m dio3                                         # the default room-tempe
 python3 -m dio3 --t 70 --rpm 1200 --flow 0.5 --ambient "process gas"
 python3 -m dio3 --reaction slow                         # the slow reaction, an example
 python3 -m dio3 --help
-python3 -m pytest -q                                    # 44 checks
+python3 -m pytest -q                                    # 50 checks
 python3 examples/process_window.py                      # process_window.png
 ```
 
@@ -280,7 +303,7 @@ To rebuild the page and its figures:
 
 ```
 python3 make_data.py          # checks.json, mechanism.json
-python3 validation.py         # validation.json, validation.svg (Figure 7)
+python3 validation.py         # validation.json, validation.svg (Figure 7), wafer_maps.svg (Figure 18)
 python3 rig.py                # rig.svg (Figure 8)
 python3 machine_pid.py        # machine_pid.svg (Figure 13)
 python3 machine.py            # machine.json, machine_space.svg (Figure 14); takes 2 to 3 min
@@ -346,12 +369,12 @@ the Resist box on the page fit the yield to them.
 | File | Contents |
 |---|---|
 | `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py` (yield, transport and reaction in series), `process.py`, `strip.py` (the strip over time and its ozone balance), `calibration.py`, and the command line in `__main__.py` |
-| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`, `test_reaction.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
+| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`, `test_reaction.py`, `test_wafer_maps.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
 | `examples/process_window.py` | The process window with Matplotlib |
 | `model.js` | The browser version of the model |
 | `template.html` | The page around it: text, figures and form |
 | `make_data.py` | Writes `checks.json` and `mechanism.json`, which the page shows |
-| `validation.py` | The validation against published measurements: writes `validation.json` (the inputs table) and `validation.svg` (Figure 7) |
+| `validation.py` | The validation against published measurements: writes `validation.json` (the inputs table and the wafer maps), `validation.svg` (Figure 7) and `wafer_maps.svg` (Figure 18) |
 | `rig.py`, `rig.svg` | Draws Figure 8, the piping and instruments of the test rig |
 | `machine.py` | The closed-loop machine and the open tool: one search for both, the use per wafer on 300 and 200 mm, the steps and the options; writes `machine.json` and `machine_space.svg` (Figure 14) |
 | `reaction.py` | The machine with an instant and with a slow reaction at the resist: writes `reaction.json` and `reaction.svg` (Figure 17) |
@@ -367,6 +390,8 @@ the Resist box on the page fit the yield to them.
 
 What the model does not do, so nobody has to find out the hard way:
 
+- It strips too fast on every published wafer map I could read, 1.3 to 6.4 times on average and most of
+  all near the edge.
 - The film is a steady, smooth, laminar film; inertia near the centre and waves are left out, and
   the zone under the nozzle (r < 10 mm) is not modelled.
 - Water and wafer are at one temperature; a heated wafer under cooler water is not modelled.
@@ -388,6 +413,8 @@ What I want to add next is in `ROADMAP.md`.
 ## References
 
 - Abe, H., Iwamoto, H., Toshima, T., Iino, T. and Gale, G. W. (2003). Novel photoresist stripping using ozone/vaporized water mixture. IEEE Trans. Semicond. Manuf. 16, 401-408.
+- Abe, Y. (University of Tsukuba) (2013). Development of an ozone-water cleaning system with a disc-shaped nozzle (in Japanese). SAT Technology Showcase 2013, poster P-75. [science-academy.jp](https://www.science-academy.jp/showcase/12/pdf/P-075_showcase2013.pdf)
+- Abe, Y. (University of Tsukuba) (2014). Development of a semiconductor cleaning system with high-concentration ozone water (in Japanese). SAT Technology Showcase 2014, poster P-76. [science-academy.jp](https://www.science-academy.jp/showcase/13/pdf/P-076_showcase2014.pdf)
 - Aoune, A. and Ramshaw, C. (1999). Process intensification: heat and mass transfer characteristics of liquid films on rotating discs. Int. J. Heat Mass Transfer 42, 2543-2556.
 - Applied Materials. US Patent 11,114,350 B2 (priority 2019, granted 2021): photomask resist removed by a plasma of water vapour, then of O₃ or O₂.
 - Bader, H. and Hoigné, J. (1981). Determination of ozone in water by the indigo method. Water Res. 15, 449-456.
@@ -411,10 +438,12 @@ What I want to add next is in `ROADMAP.md`.
 - Haynes, W. M. (ed.) (2016). CRC Handbook of Chemistry and Physics, 97th ed. CRC Press.
 - Heit, G. and Braun, A. M. (1997). VUV-photolysis of aqueous systems: spatial differentiation between volumes of primary and secondary reactions. Water Sci. Technol. 35, 25-30.
 - ISA (2009). ANSI/ISA-5.1-2009, Instrumentation symbols and identification. International Society of Automation.
+- Iso, Kato, Iwasawa, Ando, Ike and Abe (fiscal 2013). Study on cleaning with ozone and ultraviolet light (in Japanese). Ibaraki Prefecture Industrial Technology Center, research report no. 42. [itic.pref.ibaraki.jp](https://www.itic.pref.ibaraki.jp/publication/doc/research/h25/vol42_05.pdf)
 - Johnson, P. N. and Davis, R. A. (1996). Diffusivity of ozone in water. J. Chem. Eng. Data 41, 1485-1487.
 - Kawaguchi, M. N., Zhu, J., Fischer, C., Man, X., Bandarapu, B. and Kon, S. (2017). Thermally activated gas-phase chemical reactions in a single-wafer wet clean process. 232nd ECS Meeting, National Harbor.
 - Kell, G. S. (1975). Density, thermal expansivity, and compressibility of liquid water from 0 to 150 °C. J. Chem. Eng. Data 20, 97-105.
 - Kestin, J., Sokolov, M. and Wakeham, W. A. (1978). Viscosity of liquid water in the range −8 °C to 150 °C. J. Phys. Chem. Ref. Data 7, 941-948.
+- Kobayashi, M. and Abe, Y. (2013). Study on the flow structure between rotating disks for semiconductor photoresist stripping using high concentrated ozone water. Trans. Jpn. Soc. Mech. Eng. B 79, 1915-1926 (in Japanese). (Used from the abstract.)
 - Lee, J., Park, K. and Lim, S. (2008). Improvement of photoresist removal efficiency in ozonated water cleaning system. J. Ind. Eng. Chem. 14, 100-104. (Used from the abstract.)
 - Lesko, T. M. (2004). Chemical effects of acoustic cavitation. PhD thesis, California Institute of Technology, chapter 5, table 1.
 - Levanov, A. V., Isaikina, O. Ya., Tyutyunnik, A. N., Antipenko, E. E. and Lunin, V. V. (2016). Molar absorption coefficient of ozone in aqueous solutions. J. Anal. Chem. 71, 549-553.
@@ -447,6 +476,7 @@ What I want to add next is in `ROADMAP.md`.
 - Sumco, Echo Giken and Chlorine Engineers. US Patent 7,678,200 (priority 2002): ozone water for cleaning; half-life of ozone in pure water 10 to 30 min.
 - SUSS MicroTec Photomask Equipment (Dattilo, Dietze and Singh). US Patent 11,358,172 B2 (priority 2015; published as US 2017/0087585 A1, granted 2022): substrate treatment with an aqueous medium exposed to UV light.
 - Takahashi, M., Ishikawa, H., Asano, T. and Horibe, H. (2012). Effect of microbubbles on ozonized water for photoresist removal. J. Phys. Chem. C 116, 12578-12583.
+- University of Tsukuba (Abe, Y., Fujimori, K. and Ike, M.). Photoresist removal device. Japanese Patent JP 5006111 B2 (filed 2007, granted 2012). [patents.google.com](https://patents.google.com/patent/JP5006111B2/en)
 - Viallon, J., Lee, S., Moussay, P., Tworek, K., Petersen, M. and Wielgosz, R. I. (2015). Accurate measurements of ozone absorption cross-sections in the Hartley band. Atmos. Meas. Tech. 8, 1245-1257.
 - Yamamoto, M., Taki, T., Sunada, T., Shikama, T., Nagaoka, S., Umemoto, H. and Horibe, H. (2018). Removal of polymers for KrF and ArF photoresist using hydrogen radicals containing a small amount of oxidizing radicals. J. Photopolym. Sci. Technol. 31, 419-424.
 - Zhang, X., Wang, W., Chen, F. et al. (ACM Research (Shanghai)). Method and apparatus for removing particles or photoresist on substrates. US Patent 12,334,367 B2 (priority 2020, granted 2025).
