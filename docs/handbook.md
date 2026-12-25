@@ -67,7 +67,7 @@ Ozone passes several stages between the generator and the resist, and some of it
 3. **Keeping it alive.** Dissolved ozone falls apart into oxygen by itself. Hydroxide ions (OH⁻) drive most of that decay, so it runs faster at higher pH and at higher temperature. A little CO₂ in the gas makes the water slightly acidic, about pH 4.5, which slows the decay and leaves no residue on the wafer.
 4. **Warm, but no bubbles.** The water is dissolved cold at 10 °C and heated to 30 °C only just before the nozzle, because warm water strips faster. Warm water holds less ozone, so after heating it carries 1.7 times what it could hold in balance with the generator gas: it is supersaturated. The design keeps that ratio at or below 2, so that no bubbles form, and the hot line is so short (0.4 s) that almost no ozone decays in it.
 5. **The spinning film.** The nozzle drops the water at the centre of the wafer, and the spin flings it outward as a thin film. The film gets thinner with speed and with radius: at 1600 rpm and 2 L/min it is 43 µm thick at mid-radius and 27 µm at the edge. The water crosses the whole wafer in less than a tenth of a second.
-6. **Reaching the resist.** The film flows in smooth layers, so ozone reaches the resist only by diffusion across the film. The resist reacts with every ozone molecule that arrives, so the strip rate is set by how fast ozone gets there; this is called transport-limited. A thinner film means a shorter path and a faster strip, and about 1 g of ozone removes 1 g of resist.
+6. **Reaching the resist.** The film flows in smooth layers, so ozone reaches the resist only by diffusion across the film. The model lets the resist react with every ozone molecule that arrives, so the strip rate is set by how fast ozone gets there; this is called transport-limited. Whether a real resist is that fast is open (section 11 of the equations). A thinner film means a shorter path and a faster strip, and about 1 g of ozone removes 1 g of resist.
 7. **Escaping to the gas.** The top of the film touches the gas above it. Where the film holds more ozone than is in balance with that gas, ozone escapes upward. Under room air the loss is large; under the 5 % ozone gas of the machine, 36 % of the dissolved ozone escapes instead of 46 %.
 8. **Leaving at the edge.** Ozone still in the water when it leaves the edge goes to the drain: 38 % of the dissolved ozone in the machine. That water can be freed of ozone and returned to the ultrapure-water plant.
 9. **Uneven stripping.** The centre gets fresh water, while the water reaching the edge has already lost ozone to the resist and the gas. So the centre strips at 1168 nm/min and the edge at only 439 nm/min. The wafer is finished only when its slowest point is clear, so the edge sets the time: 1000 nm ÷ 439 nm/min = 2.28 min. Once the middle is clear it takes no more ozone, and the edge gets that ozone as well; section 9 of the equations says why the longer time is still the one quoted.
@@ -77,7 +77,7 @@ One comparison explains why so much ozone leaves at the edge. Diffusing across 2
 
 ## The governing equations and how they are solved
 
-The model solves one partial differential equation: ozone in the spinning film, carried outward by the flow, diffusing across the film and decaying everywhere. It is solved between two boundary conditions: the resist takes up every molecule that arrives, and the film surface stays in balance with the gas above. Everything else, from the supply and the gas to the use per wafer, is algebra around that equation. The code is the Python package `dio3` (about 1050 lines), with a JavaScript copy for the web page that is checked against it.
+The model solves one partial differential equation: ozone in the spinning film, carried outward by the flow, diffusing across the film and decaying everywhere. It is solved between two boundary conditions: the resist takes up every molecule that arrives, and the film surface stays in balance with the gas above. Everything else, from the supply and the gas to the use per wafer, is algebra around that equation. The code is the Python package `dio3` (about 1130 lines), with a JavaScript copy for the web page that is checked against it.
 
 ### 1. The generator gas: ideal gas law
 
@@ -151,7 +151,7 @@ u \frac{\partial c}{\partial r} + w \frac{\partial c}{\partial z} = D \frac{\par
 
 Here w is the small vertical velocity that keeps each streamline at a fixed fraction ζ = z/h of the thickness. The diffusivity is D = 1.1 × 10⁻⁶ exp(−1896 K/T) m²/s (Johnson and Davis 1996), 2.11 × 10⁻⁹ m²/s at 30 °C. Three conditions close the problem:
 
-- **At the resist (z = 0): c = 0.** Every molecule that arrives reacts, so the rate is set by transport. If tests show a slower surface reaction, −D ∂c/∂z = k\_w c with a fitted k\_w replaces it.
+- **At the resist (z = 0): c = 0.** Every molecule that arrives reacts, so the rate is set by transport. For a reaction that takes time, D ∂c/∂z = k\_s c replaces it, with k\_s the rate constant at the surface in m/s (section 11).
 - **At the free surface (z = h): c = c\_s = H(T) y\_gas p.** The surface is in balance with the gas above, which is the usual rule for a sparingly soluble gas. Under air y\_gas = 0; under the machine's off-gas y\_gas = 5.07 %, so c\_s = 21.1 mg/L.
 - **At the start (r₀ = 5 mm): c = c\_nozzle** across the whole film.
 
@@ -222,12 +222,56 @@ Can a contactor reach 0.9 of equilibrium at this gas flow? For counterflow, the 
 
 φ is the share of the gas's ozone absorbed with N theoretical stages, and it can never exceed A. An approach of 0.9 means φ = 0.9A = 0.672, which needs N = 4.1 stages. So the membrane contactor has to be sized for about four theoretical stages. The same balance shows that a ring of nozzles adding 1 L/min would need 1.5 NL/min of gas: at 1 NL/min the water would have to take more ozone than the generator makes.
 
-### 11. What the model leaves out
+### 11. Instant or slow: the reaction at the resist
+
+At the resist two steps follow each other: ozone crosses the water, then it reacts. In steady state both pass on the same flux N:
+
+```latex
+N = k_L \left( c_{bulk} - c_s \right) = k_s\, c_s \quad\Rightarrow\quad N = \frac{c_{bulk}}{1/k_L + 1/k_s}, \qquad Da = \frac{k_s}{k_L}
+```
+
+- N is the ozone flux into the resist in mol m⁻² s⁻¹; the strip rate is Y N.
+- c\_bulk is the ozone in the bulk of the film, taken as the flow-weighted mean at that radius, and c\_s the ozone at the surface of the resist, both in mol/m³.
+- k\_L is the transfer coefficient of the film in m/s: how fast ozone crosses the water.
+- k\_s is the rate constant of the reaction in m/s: how fast the resist takes ozone. It follows Arrhenius, k\_s(T) = k\_s(25 °C) exp\[−(E\_a/R)(1/T − 1/298.15 K)\], with R = 8.314 J mol⁻¹ K⁻¹.
+- Da, the Damköhler number, is the ratio of the two speeds. Far above 1 the transport sets the pace and c\_s falls to 0. Far below 1 the reaction does, and c\_s rises to c\_bulk. In between, c\_s ÷ c\_bulk = 1 ÷ (1 + Da).
+
+Worked example: at mid-radius of the machine k\_L = 2.0 × 10⁻⁴ m/s, and the slow example below has k\_s = 2.8 × 10⁻⁴ m/s at 30 °C. So Da = 1.4, and the ozone at the resist is 1 ÷ 2.4 = 42 % of that in the film.
+
+The default is the instant reaction. The published room-temperature rates fit it, but they fit a slow reaction equally well. The table sets both on the machine at its design point, with yields that give the same mean rate at the settings of Abe et al. (2003). **The slow case is an example, not a measurement.** No source found gives k\_s, so it is set about as large as k\_L. Its activation energy, 48.5 kJ/mol, is the 11.59 kcal/mol that Lee, Park and Lim (2008) report for aqueous ozone and an i-line resist; only the abstract of that paper was read. Ozone diffusing in water has 15.8 kJ/mol (Johnson and Davis 1996), so a strip that only waits for transport reacts far less to temperature.
+
+| Machine, 300 mm wafer | Instant reaction (default) | Slow reaction (example) |
+| --- | --- | --- |
+| k\_s at 25 °C and E\_a | no limit | 2 × 10⁻⁴ m/s, 48.5 kJ/mol |
+| Yield as ozone per gram of resist, φ | 1.0 g/g | 0.73 g/g |
+| φ from each published rate alone | 0.76 to 1.62 g/g | 0.56 to 1.10 g/g |
+| k\_L at mid-radius and edge | 1.8 and 2.3 × 10⁻⁴ m/s | 2.0 and 3.2 × 10⁻⁴ m/s |
+| Da at mid-radius and edge | infinite | 1.4 and 0.85 |
+| Time to clear | 2.28 min | 2.17 min |
+| Non-uniformity | 59 % | 36 % |
+| Strip rate at 1600 over that at 500 rpm | × 1.59 | × 1.40 |
+| Strip rate at 45 over that at 25 °C, same ozone | × 1.29 | × 1.65 |
+| Best temperature, and within the bubble limit | 30 and 30 °C | 42.5 and 32.5 °C |
+| What the lid gains at equal settings | 8 % | 6 % |
+
+![The machine with an instant and with a slow reaction at the resist](../reaction.svg)
+
+The time to clear hardly moves, but the way to shorten it does. If the reaction is instant, thin the film. If it is slow, warm the water, and expect less from spin and from the lid.
+
+**How to tell them apart.** Twice the ozone gives twice the rate in both cases, so that test says nothing. Spin and temperature do. On a small coupon turning in a bath of ozone water the transfer coefficient is known, from the Levich equation:
+
+```latex
+k_L = 0.620\, D^{2/3}\, \nu^{-1/6}\, \omega^{1/2}
+```
+
+with D the diffusivity of ozone and ν the kinematic viscosity of water (both m²/s), and ω the angular speed (rad/s). The constant 0.620 follows from the flow over a spinning disc; a test solves that flow and finds it. From 100 to 2000 rpm k\_L grows √20 = 4.5 times. So an instant reaction strips 4.5 times faster, the slow example 3.0 times, and a very slow one no faster at all.
+
+### 12. What the model leaves out
 
 - **Waves.** Real films on spinning discs are wavy and transfer more than a smooth film, so the model is a lower bound; the fitted yield absorbs part of the difference.
 - **The centre.** Inside 10 mm the jet lands and inertia matters, so that zone is not modelled.
 - **The gas.** The gas above the film is taken as uniform at one ozone content, with no resistance on the gas side and no bubbles.
-- **The resist.** Its chemistry is reduced to one yield, which must be calibrated for each resist. A hardened crust is not modelled.
+- **The resist.** Its chemistry is reduced to one yield and, if wanted, one rate constant, which must be measured for each resist. A hardened crust is not modelled.
 - **Decay at high concentration.** At 100 mg/L the rate law is the main open question (section 5).
 
 ## How the model was checked
@@ -274,7 +318,7 @@ The NEC patent reports 2 and 3 times the strip rate with a heated wafer. With th
 
 ### Automated tests
 
-Thirty-six tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, and that the open tool and the machine go through the same search.
+Forty-four tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, and that the open tool and the machine go through the same search.
 
 ### What this means
 
@@ -331,7 +375,7 @@ Stage 3 uses a half-fraction design: 16 runs that separate all five main effects
 - **Solubility** should agree with Henry's law within about 20 %, the scatter of the published data.
 - **Strip rate:** only the yield is fitted, at the centre point. The model then has to predict the other runs: the mean within about 20 %, and the effects in the same order.
 - **Mean right, profile wrong:** the film flow or the gas exchange is at fault.
-- **Twice the ozone, but not twice the rate:** the resist is not purely transport-limited. A surface rate constant is then fitted as well; the Python package already has one.
+- **Spin helps less than predicted and temperature more:** the reaction at the resist takes time. Its rate constant k\_s is then fitted as well; the Python package and the page already have it. Twice the ozone gives twice the rate either way, so that run cannot show it.
 
 ### Safety
 
@@ -568,7 +612,7 @@ The most promising idea in the model is to send the fresh generator gas over the
 - heating the wafer from below, so the resist is warmer than the water;
 - keeping SPM or plasma for those layers, and using ozone water where it works.
 
-**2. Thick resist.** The strip is transport-limited, so the time grows in proportion to the thickness: t = δ ÷ v\_min. At the design point 5 µm takes about 11.4 min. Stronger gas plus fresh gas first gives 1.51 min per µm, so 7.6 min for 5 µm. A heated wafer adds more: the NEC patent reports 2 to 3 times the rate.
+**2. Thick resist.** The ozone has to replace the resist gram for gram, so the time grows in proportion to the thickness: t = δ ÷ v\_min. At the design point 5 µm takes about 11.4 min. Stronger gas plus fresh gas first gives 1.51 min per µm, so 7.6 min for 5 µm. A heated wafer adds more: the NEC patent reports 2 to 3 times the rate.
 
 **3. Uneven strip, 59 %.** The edge clears last and sets the time. Options:
 
@@ -594,6 +638,7 @@ The biggest open question is how fast ozone decays at 100 mg/L; the biggest engi
 | Decay at 100 mg/L | The model decays faster than the quoted half-lives: 0.8 min against about 15 min at 90 mg/L and pH 7 | Stage 1, stop-flow cell at pH 4, 5.6 and 7 and 20 to 60 °C. A slower real decay would only help |
 | Transfer across a wavy film | Real waves transfer more, so the model is pessimistic | Stages 2 and 3 |
 | Yield depends on the resist | i-line resists strip faster than KrF, and ArF slowest (Abe et al. 2003) | Calibrate on the customer's resist in stage 3 |
+| Slow reaction at the resist | Spin and lid help less than the model says, and the best temperature is higher (section 11 of the equations) | A coupon spinning in ozone water at 100 to 2000 rpm and 15 to 40 °C, before the rig |
 | Contactor size | An approach of 0.9 needs about four theoretical stages | A long counterflow module; measure the approach in stage 1 |
 | Condensation on the lid | Drops fall back onto the wafer | Heat the carrier ring to the film temperature and warm the gas |
 | Ozone in the gap (about 5 %) | A leak, or opening the lid, releases ozone; the workplace limit is 0.1 ppm | Purged enclosure, ambient monitors with an interlock, and a purge before the lid lifts |
@@ -677,6 +722,7 @@ What is left is output: 2.28 instead of 2.46 min is about 8 % more strip work pe
 | Crust | The carbonised top layer of resist after ion implantation, hard to strip |
 | Destruct | A unit, here a heated catalyst, that turns leftover ozone back into oxygen |
 | DIO₃ | Ozonated deionised water |
+| Damköhler number, Da | Speed of the reaction at the resist over the speed of the transport to it, k\_s ÷ k\_L |
 | Diffusivity, D | How fast molecules spread by random motion; 2.1 × 10⁻⁹ m²/s for ozone in water at 30 °C |
 | End point | The moment the resist is gone, read here from the drain ozone and the CO₂ in the gap gas |
 | FFKM | Perfluoroelastomer, the seal material that withstands ozone |
@@ -685,6 +731,7 @@ What is left is output: 2.28 instead of 2.46 min is about 8 % more strip work pe
 | HVM | High-volume manufacturing |
 | Kremser equation | Gives the share absorbed in a counterflow contactor with N theoretical stages |
 | Laminar | Smooth, layered flow without turbulence |
+| Levich equation | The transfer coefficient of a disc turning in a liquid; it rises with the root of the speed |
 | Micro entity | USPTO status with 80 % fee reductions, for small applicants under an income limit |
 | Mole fraction, y | Share of molecules in a gas; 0.14 for 300 g/Nm³ of ozone in oxygen |
 | Newton iteration | Repeated linearised solving of a non-linear equation until it converges |
@@ -707,14 +754,15 @@ What is left is output: 2.28 instead of 2.46 min is about 8 % more strip work pe
 | Thomas algorithm | A fast direct solver for tridiagonal linear systems |
 | Time to clear | The thickness of the resist, 1 µm, over the strip rate of the slowest point, with resist on the whole wafer. The one strip time quoted here; followed in time the wafer is clear sooner (section 9 of the equations) |
 | TOC | Total organic carbon, the purity check before water is reused |
-| Transport-limited | The rate is set by how fast ozone reaches the surface, not by the reaction itself |
+| Transfer coefficient, k\_L | How fast ozone crosses the water film, in m/s: flux ÷ (ozone in the film − ozone at the resist) |
+| Transport-limited | The rate is set by how fast ozone reaches the surface, not by the reaction itself; the limit of a large Damköhler number |
 | UPW | Ultrapure water |
 | UVC; KrCl excimer | Ultraviolet light of 200 to 280 nm; a mercury-free lamp that emits at 222 nm |
 | Yield, Y | Resist volume removed per mole of ozone; set by φ, grams of ozone per gram of resist |
 
 ## Sources
 
-The model's 63 literature references, with authors, journals and years, are listed in the project README and on the project page. The pages below were opened for the facts on filing, fees, law and the market.
+The model's 65 literature references, with authors, journals and years, are listed in the project README and on the project page. The pages below were opened for the facts on filing, fees, law and the market.
 
 - [USPTO, micro entity status](https://www.uspto.gov/PatentMicroentity): the gross income limit of $262,380 from 15 September 2026
 - [§ 3 GebrMG](https://www.gesetze-im-internet.de/gebrmg/__3.html), [§ 52 PatG](https://www.gesetze-im-internet.de/patg/__52.html) and [§ 18 ArbnErfG](https://www.gesetze-im-internet.de/arbnerfg/__18.html)

@@ -21,9 +21,13 @@ default is 1.0 g/g, which reproduces all three within their uncertainty (see the
 """
 import math
 
+from dataclasses import replace
+
 from .process import Process, simulate
-from .resist import Resist
+from .resist import EA_REACTION, Resist
 from .properties import M_O3
+
+K_S_EXAMPLE = 2.0e-4       # m/s at 25 degC: an example, not a measurement (slow_example)
 
 LITERATURE = [
     {'source': 'Abe et al. 2003', 'rate_nm_min': 100.0,
@@ -39,20 +43,21 @@ LITERATURE = [
 ]
 
 
-def mean_flux(conditions):
-    """Mean ozone flux into the resist (mol/(m2 s)) for the given process settings."""
-    r = simulate(Process(resist=Resist(yield_m3_per_mol=1.0), **conditions), profile_radii=())
+def mean_flux(conditions, resist=Resist()):
+    """Mean ozone flux into the resist (mol/(m2 s)) for the given process settings. Of the resist only the
+    speed of its reaction counts, instant by default."""
+    r = simulate(Process(resist=replace(resist, yield_m3_per_mol=1.0), **conditions), profile_radii=())
     return r['strip_mean']
 
 
-def implied_yield(rate_nm_min, conditions):
-    return rate_nm_min * 1e-9 / 60.0 / mean_flux(conditions)
+def implied_yield(rate_nm_min, conditions, resist=Resist()):
+    return rate_nm_min * 1e-9 / 60.0 / mean_flux(conditions, resist)
 
 
-def literature_table(density=1200.0):
+def literature_table(density=1200.0, resist=Resist()):
     rows = []
     for item in LITERATURE:
-        y = implied_yield(item['rate_nm_min'], item['conditions'])
+        y = implied_yield(item['rate_nm_min'], item['conditions'], resist)
         rows.append({**item, 'yield': y, 'g_ozone_per_g_resist': M_O3 / (y * density)})
     return rows
 
@@ -64,3 +69,15 @@ def fit_yield(measurements):
     """
     logs = [math.log(implied_yield(rate, cond)) for rate, cond in measurements]
     return math.exp(sum(logs) / len(logs))
+
+
+def slow_example():
+    """A resist whose reaction takes time, to set beside the instant one. The rate constant is an example
+    of the same size as the transfer coefficient of the film, not a measurement; the activation energy is
+    that of Lee, Park and Lim (2008). The yield is set so that both resists strip at the same mean rate at
+    the settings of Abe et al. (2003), so the published rate cannot tell them apart."""
+    at = LITERATURE[0]['conditions']
+    slow = Resist(name='slow reaction: an example, not a measurement', k_wall_ref=K_S_EXAMPLE, Ea_wall=EA_REACTION,
+                  T_ref=298.15)
+    same = Resist().yield_m3_per_mol * mean_flux(at) / mean_flux(at, slow)
+    return replace(slow, yield_m3_per_mol=same)

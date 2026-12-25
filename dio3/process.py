@@ -13,6 +13,15 @@ from .resist import Resist
 R_MIN = 0.01      # m; results inside 10 mm (impingement zone) are not modelled
 
 
+def transfer_coefficient(fr, k_s):
+    """The film as one resistance, read from its solution: ozone at the resist c_s = N / k_s (mol/m3) and
+    k_L = N / (c_bulk - c_s) (m/s) at each radius, with c_bulk the flow-weighted mean of the film."""
+    if k_s == 0:
+        return fr.c_wall_layer, np.full(len(fr.r), math.nan)
+    c_s = np.zeros(len(fr.r)) if math.isinf(k_s) else fr.wall_flux / k_s
+    return c_s, fr.wall_flux / (fr.c_mean - c_s)
+
+
 @dataclass
 class Process:
     T: float = 298.15                 # process temperature (water on the substrate), K
@@ -59,6 +68,7 @@ def simulate(p: Process, profile_radii=(0.02, 0.075, 0.14)):
                       c_inject=sup['c_nozzle'])
     radii = [x for x in profile_radii if x < R]
     fr = F.solve(inp, profile_radii=radii)
+    c_s, k_L = transfer_coefficient(fr, inp.k_wall)
     rate = p.resist.yield_m3_per_mol * fr.wall_flux                     # m/s
     keep = fr.r >= R_MIN
     mean = F.area_average(fr.r, rate, R_MIN)
@@ -76,6 +86,10 @@ def simulate(p: Process, profile_radii=(0.02, 0.075, 0.14)):
         'nu': nu, 'D': D,
         'half_life_nozzle': Dc.half_life(sup['c_nozzle'], p.pH, p.T) if sup['c_nozzle'] > 0 else math.inf,
         'strip_rate': rate,                       # m/s along fr.r
+        'c_resist': c_s,                          # mol/m3 along fr.r, ozone at the surface of the resist
+        'k_L': k_L,                               # m/s along fr.r, transfer coefficient of the film
+        'k_L_mid': float(np.interp(R / 2.0, fr.r, k_L)),
+        'damkohler_mid': inp.k_wall / float(np.interp(R / 2.0, fr.r, k_L)),      # k_s / k_L at R / 2
         'strip_mean': mean,
         'strip_max': rmax, 'strip_min': rmin,
         'nonuniformity': (rmax - rmin) / (2.0 * mean) if mean > 0 else math.nan,

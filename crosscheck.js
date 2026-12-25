@@ -20,7 +20,7 @@ for (const [name, g] of Object.entries(golden)) {
     c_nozzle: r.supply.c_nozzle, supersaturation: r.supply.supersaturation, half_life_nozzle: r.half_life_nozzle,
     strip_mean: r.strip_mean, strip_min: r.strip_min, strip_max: r.strip_max, nonuniformity: r.nonuniformity,
     exhaust_ppm: r.exhaust_ppm, resist: r.budget.resist, gas_exchange: r.budget.gas_exchange, edge: r.budget.edge,
-    decomposed: r.budget.decomposed, h_mid: r.h_mid,
+    decomposed: r.budget.decomposed, h_mid: r.h_mid, k_L_mid: r.k_L_mid, damkohler_mid: r.damkohler_mid,
   };
   for (const [k, v] of Object.entries(g.result)) same(`${name}.${k}`, js[k], v);
 }

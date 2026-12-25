@@ -32,7 +32,7 @@ def run(changes):
         'half_life_nozzle': r['half_life_nozzle'], 'strip_mean': r['strip_mean'], 'strip_min': r['strip_min'],
         'strip_max': r['strip_max'], 'nonuniformity': r['nonuniformity'], 'exhaust_ppm': r['exhaust_ppm'],
         'resist': b['resist'], 'gas_exchange': b['gas_exchange'], 'edge': b['edge'], 'decomposed': b['decomposed'],
-        'h_mid': r['h_mid'],
+        'h_mid': r['h_mid'], 'k_L_mid': r['k_L_mid'], 'damkohler_mid': r['damkohler_mid'],
     }
 
 

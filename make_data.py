@@ -89,7 +89,7 @@ add(G, 'Mean strip rate at 100, 500 and 1000 rpm, 30 ppm, 25 °C (nm/min)', 'ris
     f'{rate(rpm=100):.0f}, {rate(rpm=500):.0f}, {rate(rpm=1000):.0f}', 'Dussault, Fittkau and Gottschalk: rpm is a large factor')
 add(G, 'Mean strip rate at 10, 25 and 60 °C with the same 30 ppm (nm/min)', 'rises with temperature',
     f'{rate(T=283.15):.0f}, {rate(T=298.15):.0f}, {rate(T=333.15):.0f}', 'Gottschalk and Schweckendiek (2004)')
-add(G, 'Strip rate at 60 ppm divided by that at 30 ppm', 'about 2 (transport-limited)', f'{rate(ppm=60.0) / rate(ppm=30.0):.3f}',
+add(G, 'Strip rate at 60 ppm divided by that at 30 ppm', 'about 2 (linear in ozone)', f'{rate(ppm=60.0) / rate(ppm=30.0):.3f}',
     'Chen (2002); Gottschalk and Schweckendiek (2004)')
 for row in literature_table():
     add(G, f'Ozone per gram of resist implied by {row["source"]}', '1.0 (default)', f'{row["g_ozone_per_g_resist"]:.2f}',
