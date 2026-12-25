@@ -194,7 +194,7 @@ The bottom tube adds −g\_w c₁ with g\_w = rD/(h ζ₁), the uptake by the re
 v(r) = Y N_w(r), \qquad N_w = D \left. \frac{\partial c}{\partial z} \right|_{z=0}, \qquad Y = \frac{M_{O_3}}{\rho_{resist}\, \phi}
 ```
 
-The yield Y is the resist volume removed per mole of ozone. With φ = 1.0 g of ozone per g of resist (calibrated, section 5) and ρ = 1200 kg/m³, Y = 4.0 × 10⁻⁵ m³/mol. Three results follow from the profile v(r), taken from 10 mm outward:
+The yield Y is the resist volume removed per mole of ozone. With φ = 1.0 g of ozone per g of resist (calibrated, see "How the model was checked") and ρ = 1200 kg/m³, Y = 4.0 × 10⁻⁵ m³/mol. Three results follow from the profile v(r), taken from 10 mm outward:
 
 ```latex
 t_{clear} = \frac{\delta}{v_{min}}, \qquad U = \frac{v_{max} - v_{min}}{2\, \bar{v}}, \qquad \bar{v} = \frac{1}{\pi R^2} \int_0^R v(r)\, 2 \pi r\, dr
@@ -216,7 +216,7 @@ Here R is the radius of the wafer, δ the thickness of the resist, Y the yield, 
 
 **The quoted time is the longer one**, the thickness over the rate of the slowest point with resist on the whole wafer:
 
-- It is the cautious choice. Nobody has measured the speed-up at the edge, and a recipe that stops too early leaves resist there.
+- It is the cautious choice. No measurement of the speed-up at the edge was found, and a recipe that stops too early leaves resist there.
 - It is the time that the search, the tables and the browser model use, and it needs one solution of the film instead of a hundred.
 
 The choice matters for the lid. At the machine's settings the lid makes the strip 8 % faster in the quoted time (2.47 to 2.28 min) but only 4 % when the clearing is followed (1.93 to 1.86 min).
@@ -281,7 +281,7 @@ The time to clear hardly moves, but the way to shorten it does. If the reaction 
 k_L = 0.620\, D^{2/3}\, \nu^{-1/6}\, \omega^{1/2}
 ```
 
-with D the diffusivity of ozone and ν the kinematic viscosity of water (both m²/s), and ω the angular speed (rad/s). The constant 0.620 follows from the flow over a spinning disc; a test solves that flow and finds it. From 100 to 2000 rpm k\_L grows √20 = 4.5 times. So an instant reaction strips 4.5 times faster, the slow example 3.0 times, and a very slow one no faster at all.
+with D the diffusivity of ozone and ν the kinematic viscosity of water (both m²/s), and ω the angular speed (rad/s). The constant 0.620 follows from the flow over a spinning disc; a test solves that flow and finds it. From 100 to 2000 rpm k\_L grows √20 = 4.5 times. So an instant reaction strips 4.5 times faster, the slow example 3.0 times, and a very slow one no faster at all. A ratio above 4 means that the water sets the pace, one below 2 that the reaction does, and in between both count. This is step 1 of the [roadmap](../ROADMAP.md).
 
 ### 12. What the model leaves out
 
@@ -342,7 +342,7 @@ This is where the model fails. The University of Tsukuba and Ibaraki Prefecture 
 
 - **The disc.** Three maps were made with a disc 0.5 to 3 mm above the middle of the wafer. It holds a layer of water several times thicker than a free film, and water that has already reacted flows back inside it (Kobayashi and Abe 2013, from the abstract). The model has a thin open film, so under the disc it does not apply. The first map has no disc. It is the set-up the model describes, and there the model does worst.
 - **Settings that are not stated.** The temperature is missing everywhere; 25 °C is taken. At 20 °C the model would be about a tenth slower. A resist 3 % thicker at the start than the stated 1 µm would bring the first ratio from 6.4 down to 4.9.
-- **A slow reaction** does not explain the gap: with the example of section 11 the ratios stay between 1.4 and 6.9.
+- **A slow reaction** does not explain the gap: with the example of section 11 of the equations the ratios stay between 1.4 and 6.9.
 - **What the maps point to.** On three of the four the ratio grows towards the edge, and it is largest at the highest ozone level, as if ozone ran out on the way faster than the model says. Bubbles, waves, a faster decay next to the dissolving resist, or a film that breaks into rivulets on the resist would all do that. The cause is not known.
 
 ### What the checks corrected
@@ -353,13 +353,15 @@ This is where the model fails. The University of Tsukuba and Ibaraki Prefecture 
 
 ### Automated tests
 
-Fifty-four tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism and against a step-by-step integration, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, that the comparison with the wafer maps can be repeated from the values read, and that the open tool and the machine go through the same search.
+Fifty-nine tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism and against a step-by-step integration, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, that the comparison with the wafer maps can be repeated from the values read, and that the open tool and the machine go through the same search.
 
 ### What this means
 
-The model is good for comparing designs and for seeing which setting matters, not for forecasting minutes. It meets three published mean rates within a factor of 1.6, but on wafer maps it is too fast by 1.3 to 6.4 times, most of all near the edge, and the edge sets the time to clear. Its decay law errs the other way: at 100 mg/L it is faster than the quoted half-lives, but on a wafer that hardly counts, because the water stays for less than a second. So a real film with resist has to be measured before anything is built on these numbers.
+The model is good for comparing designs and for seeing which setting matters, not for forecasting minutes. It meets three published mean rates within a factor of 1.6, but on wafer maps it is too fast by 1.3 to 6.4 times, most of all near the edge, and the edge sets the time to clear. Its decay law points the other way: at 100 mg/L ozone decays faster than the quoted half-lives say, and which of the two is right is open. On a wafer that hardly counts, because the water stays for less than a second. So a real film with resist has to be measured before anything is built on these numbers.
 
 ## The test rig
+
+The rig is step 3 of the [roadmap](../ROADMAP.md). Before it come 27 small coupons for each resist, which show whether the water or the reaction sets the pace, and the branch they point to. Its strip runs use 200 mm wafers.
 
 Before any machine is built, a bench with one spin chamber measures every ozone stream of the process. Four test stages check the model's parts one by one, and the pass mark is the mean strip rate within about 20 %. A lean rig costs about €50 to 75k.
 
@@ -442,7 +444,7 @@ Only the ozone cascade needs the lid. The loops for oxygen, heat and water work 
 1. **Gas.** Oxygen make-up (FIC-501) joins the returned oxygen. FIC-502 adds CO₂, 0.1 to 2 % of the gas flow.
 2. **Generator.** A water-cooled dielectric-barrier discharge, 100 to 400 g/Nm³ at 0.5 to 5 NL/min. The design point is 300 g/Nm³ at 1 NL/min, measured by AIT-503, with a check valve that keeps water out.
 3. **Chiller.** TIC-601 cools the incoming ultrapure water from 20 to 10 °C.
-4. **Contactor.** A PTFE or PFA membrane contactor in counterflow, with its gas side held near 1 atm by PIC-506. At an approach of 0.9 the water leaves with about 100 mg/L. It has to be sized for about four theoretical stages (Kremser, section 4).
+4. **Contactor.** A PTFE or PFA membrane contactor in counterflow, with its gas side held near 1 atm by PIC-506. At an approach of 0.9 the water leaves with about 100 mg/L. It has to be sized for about four theoretical stages (Kremser, section 10 of the equations).
 5. **Water line.** AIT-602 reads the dissolved ozone, and FIC-603 sets 2 L/min. The water passes the heat-recovery exchanger and then the heater TIC-604, which brings it to 30 °C next to the nozzle: 1 m of 4 mm bore, 0.4 s.
 6. **At the nozzle.** AIT-605 and AIT-608 read the ozone and the resistivity. A three-way valve sends the water to the drain until the ozone is steady, then to the wafer.
 
@@ -580,7 +582,7 @@ Every number below follows from the time to clear t and a few assumptions. The w
 
 | Number | Formula | Machine | Open process |
 | --- | --- | --- | --- |
-| Time to clear, t | 1 µm ÷ slowest strip rate (section 4) | 1000 ÷ 438.8 = 2.28 min (136.7 s) | 1000 ÷ 123.7 = 8.08 min (484.9 s) |
+| Time to clear, t | 1 µm ÷ slowest strip rate (section 8 of the equations) | 1000 ÷ 438.8 = 2.28 min (136.7 s) | 1000 ÷ 123.7 = 8.08 min (484.9 s) |
 | Water | flow × t + 0.75 L of rinse | 2.0 × 2.28 + 0.75 = 5.31 L | 1.5 × 8.08 + 0.75 = 12.9 L |
 | Ozone made | gas concentration × gas flow × t | 0.30 g/min × 2.28 min = 0.684 g | 0.40 g/min × 8.08 min = 3.23 g |
 | Oxygen bought | gas flow × t × (1 − 0.6 recovered) | 1.0 × 2.28 × 0.4 = 0.91 NL | 2.0 × 8.08 = 16.2 NL, nothing recovered |
@@ -591,7 +593,7 @@ Every number below follows from the time to clear t and a few assumptions. The w
 | Ultrapure water | water × 9 Wh/L | 5.31 × 9 = 47.8 Wh | 12.9 × 9 = 115.9 Wh |
 | Electricity | sum of the four lines above | 115.8 Wh = 0.116 kWh | 224.9 Wh = 0.225 kWh |
 | With a heat pump | the condenser gives the chilling heat × (1 + 1/COP) = 252.9 kJ, more than the 151.8 kJ of heating, so the heater only trims | 8.2 + 17.6 + 47.8 = 73.6 Wh |  |
-| Ozone that removes resist | resist on the wafer × 1.0 g of ozone per gram ÷ ozone made (section 9) | 84.8 mg ÷ 684 mg = 12.4 % | 84.8 mg ÷ 3233 mg = 2.6 % |
+| Ozone that removes resist | resist on the wafer × 1.0 g of ozone per gram ÷ ozone made (section 9 of the equations) | 84.8 mg ÷ 684 mg = 12.4 % | 84.8 mg ÷ 3233 mg = 2.6 % |
 
 In the heating line, ΔT is the rise from the contactor to the process temperature, plus the rise from the 20 °C supply to the contactor when the contactor is warmer. The machine's ΔT is 30 − 10 = 20 K; the open process's is 25 − 20 = 5 K. The two Qρc\_p values are 3.33 × 10⁻⁵ × 995.6 × 4180 and 2.5 × 10⁻⁵ × 997.0 × 4180.
 
@@ -652,7 +654,7 @@ The most promising idea in the model is to send the fresh generator gas over the
 **3. Uneven strip, 59 %.** The edge clears last and sets the time. Options:
 
 - a ring of nozzles: 47 %, and 44 % together with fresh gas first;
-- a higher flow, 3 L/min: 49 %, but it also needs 1.5 NL/min of gas;
+- a higher flow, 3 L/min: 48 %, but it also needs 1.5 NL/min of gas;
 - a nozzle on a swinging arm, common in single-wafer tools, which the model does not yet cover;
 - a warmer edge, for example from a heated ring under the wafer edge.
 
@@ -660,7 +662,7 @@ The most promising idea in the model is to send the fresh generator gas over the
 
 - **A showerhead for the water.** The same 2 L/min spread over ten zones from above gives 2.50 min if the new water mixes into the film at once and 4.02 min if it rides on top. Only if the jets reached the resist directly would it give 2.18 min, which a jet into a moving film will not do. The honeycomb belongs on the gas side.
 - **Megasonics** (mass transfer × 1.65, from Dussault et al. 2014). The time to clear grows from 2.28 to 2.36 min, and the ozone made from 0.68 to 0.71 g. The centre takes more ozone at first and the edge gets less. Megasonics stay useful for particles.
-- **More gas.** 3 NL/min instead of 1 is 8 % faster but makes 2.7 times the ozone.
+- **More gas.** 3 NL/min instead of 1 takes 8 % less time, 2.09 instead of 2.28 min, but makes 2.7 times the ozone.
 
 ## Risks and open questions
 
@@ -683,13 +685,16 @@ The biggest open question is why the model strips faster than the published wafe
 | Particles | Ozone water does not lift particles | A separate particle step: the lid lowered onto the liquid, with megasonics in hydrogen water |
 | Other people's patents | Some parts are patented, for example UV through a liquid film (SUSS) or a crust soak in ozone water (ACM) | A freedom-to-operate search by a patent attorney before anything is sold |
 
-### What the rig must answer first, in order
+### What has to be answered first, in order
 
-1. How fast ozone decays at 50 to 150 mg/L, at pH 4.5 and 30 °C.
-2. The yield for the resist that matters to the customer.
-3. How much more a real, wavy film transfers than the smooth film.
-4. The real bubble limit for supersaturated water at the nozzle.
-5. Whether a UV step breaks the crust of implanted resist.
+1. Whether the water or the reaction sets the pace: 27 coupons for each resist, before any rig.
+2. How ozone decays in the same water, at 5 to 90 mg/L. It decides about tanks and long lines, hardly about the wafer.
+3. Why the model strips faster than the published wafer maps: an open film with resist on a 200 mm wafer.
+4. The yield for the resist that matters to the customer.
+5. The real bubble limit at the nozzle, with oxygen and CO₂ counted as well as ozone.
+6. Whether a UV step breaks the crust of implanted resist.
+
+The full order, with a pass mark for each step and rules for when to stop, is in the [roadmap](../ROADMAP.md).
 
 ## Money: prototype cost and savings
 

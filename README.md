@@ -85,9 +85,9 @@ best point of its own search, for 1 µm of resist.
 - **I quote one strip time, 2.28 min for the machine.** It is the thickness divided by the strip rate
   at the slowest point, with resist still on the whole wafer. If the model follows the resist as it
   clears, the last of it goes after 1.86 min, because the edge gets the ozone that the clear middle
-  no longer takes. I quote the longer time because nobody has measured that speed-up, and a recipe
-  that stops too early leaves resist at the edge. The choice also flatters the lid: at equal settings
-  it gains 8 % in the quoted time and 4 % when the clearing is followed.
+  no longer takes. I quote the longer time because I found no measurement of that speed-up, and a
+  recipe that stops too early leaves resist at the edge. The choice also flatters the lid: at equal
+  settings it gains 8 % in the quoted time and 4 % when the clearing is followed.
 - **The 8 % is for a smooth film.** Real films have waves that stir them. If that doubled the
   effective diffusivity of ozone in the film, to take an example, the machine would need 22 % less
   time than the open tool on 300 mm and 3 % less on 200 mm. Stage 2 of the test plan would show how
@@ -131,16 +131,16 @@ about 0.45 L of H₂O₂ and 2.4 L of H₂SO₄ per wafer (ACM Research).
 
 ## Does it agree with measurements?
 
-Partly, and the places where it does not are the interesting ones (`validation.py`; Figure 7 and
-two tables on the page).
+Partly, and the places where it does not are the interesting ones (`validation.py`; Figures 7
+and 18 and the tables beside them on the page).
 
 - **Solubility** holds up. Against nine measurements of Henry's constant since 1950 (Sander
   2023), the value I use is 0.91 times the median, and eight of the nine lie within 20 %.
 - **Half-life at tool strength is open.** The rate law agrees with what tool makers quote at
   5 to 10 mg/L (MKS data sheet; ACM, US 12,334,367; Sumco, US 7,678,200). At 90 mg/L and pH 7 it
   gives under a minute, against about 15 min quoted. With CO₂ to pH 4.5 it gives 13 min. I do not
-  know yet which is right, so stage 1 of the test plan measures exactly this. On the wafer it hardly
-  matters, in a tank it does (table below).
+  know yet which is right, so it gets measured beside the coupons (step 1 of the
+  [roadmap](ROADMAP.md)). On the wafer it hardly matters, in a tank it does (table below).
 - **Strip rate:** the yield fitted to two of the three published sources predicts the third
   within a factor of 1.6.
 - **Wafer maps** are where the model fails. It strips too fast on all four that I could read, and at
@@ -214,11 +214,13 @@ rate at the settings of Abe et al. (2003).
 
 The time hardly changes, but the way to shorten it does: thin the film if the reaction is instant,
 warm the water if it is slow. A coupon spinning in ozone water can tell which one is true, long
-before any machine. `reaction.py` makes the table and Figure 17 on the page.
+before any machine, so that is the first test in the [roadmap](ROADMAP.md). `reaction.py` makes the
+table and Figure 17 on the page.
 
 ## The test rig
 
-A bench that measures every number the model uses or predicts.
+A bench that measures every number the model uses or predicts. It comes after the coupon test, and its
+strip runs use 200 mm wafers ([roadmap](ROADMAP.md), steps 1 and 3).
 
 - Piping and instruments, with parts, materials and safety interlocks.
 - Sizing for the current settings: ozone made, dissolved and sent to the destruct unit; ozone in
@@ -289,7 +291,7 @@ python3 -m dio3                                         # the default room-tempe
 python3 -m dio3 --t 70 --rpm 1200 --flow 0.5 --ambient "process gas"
 python3 -m dio3 --reaction slow                         # the slow reaction, an example
 python3 -m dio3 --help
-python3 -m pytest -q                                    # 54 checks
+python3 -m pytest -q                                    # 59 checks
 python3 examples/process_window.py                      # process_window.png
 ```
 
@@ -383,7 +385,7 @@ the Resist box on the page fit the yield to them.
 | File | Contents |
 |---|---|
 | `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py` (yield, transport and reaction in series), `process.py`, `strip.py` (the strip over time and its ozone balance), `calibration.py`, and the command line in `__main__.py` |
-| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`, `test_reaction.py`, `test_wafer_maps.py`, `test_decay.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
+| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`, `test_reaction.py`, `test_wafer_maps.py`, `test_decay.py`, `test_roadmap.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
 | `examples/process_window.py` | The process window with Matplotlib |
 | `model.js` | The browser version of the model |
 | `template.html` | The page around it: text, figures and form |
@@ -396,6 +398,7 @@ the Resist box on the page fit the yield to them.
 | `cad/` | The CAD model (CadQuery): `rig_cad.py` (the test rig; `rig.step`, `spin_module.step`, Figures 9 to 11), `drawings.py` (Figure 12), `module_cad.py` (the process module of the machine; `module.step`, Figure 15), `module_section.py` (Figure 16), and the drawings as SVG |
 | `build.py` | Puts the page together: `python3 build.py` writes `index.html` |
 | `simulation/` | The 3D simulation of the process module: the page (`index.html`), its sources, its checks and how to run it (`README.md`) |
+| `ROADMAP.md` | The order of the work: steps, pass marks and stop rules |
 | `docs/handbook.md` | The handbook: why, how, the governing equations and how each number is calculated |
 | `crosscheck.js` | Compares `model.js` with the Python package |
 | `screenshot.png`, `social.png` | Screenshot for this README, and the preview image shown when the page is shared |
@@ -416,14 +419,15 @@ What the model does not do, so nobody has to find out the hard way:
   (Figure 7b).
 - One calibrated yield describes the resist; implanted or hard-baked resists strip differently.
 - The reaction at the resist is taken as instant. A slower one fits the published rates as well and
-  would move the best temperature; nobody has measured its rate constant yet.
+  would move the best temperature; I found no published rate constant for it.
 - The contactor efficiency is set by hand; bubble formation in supersaturated water is flagged
   but not modelled. UV-assisted ozone and peroxide chemistry is not included.
 - The closed-loop machine is a design. Its numbers come from the model and from the assumptions
   listed with it; nothing of it has been built or tested. The exhaust rates are set by hand, not
   calculated. The second ring of nozzles is in the Python package only.
 
-What I want to add next is in `ROADMAP.md`.
+The order of the work, with a pass mark for each step and rules for when to stop, is in
+[`ROADMAP.md`](ROADMAP.md): coupons first, then the branch they point to, and only then a rig.
 
 ## References
 

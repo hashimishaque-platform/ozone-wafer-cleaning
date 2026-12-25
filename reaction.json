@@ -524,7 +524,7 @@
   "nonuniformity": 0.36464450712401764,
   "rate_1600_over_500_rpm": 1.4023574463067752,
   "rate_45C_over_25C_same_ozone": 1.6526224617641727,
-  "coupon_2000_over_100_rpm": 3.039686106511061,
+  "coupon_2000_over_100_rpm": 3.03968610651106,
   "fastest_T_C": 42.5,
   "fastest_min": 1.9692958536697276,
   "fastest_allowed_T_C": 32.5,

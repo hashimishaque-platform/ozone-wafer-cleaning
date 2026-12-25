@@ -1504,7 +1504,7 @@
    "value": "log k = −2.66 + 0.49 pH at 19 °C, 76 kJ/mol",
    "source": "Ershov and Morozov (2009)",
    "checked": "Half-lives quoted by MKS (data sheet), ACM (US 12,334,367) and Sumco (US 7,678,200)",
-   "result": "checked by its authors at 7.7 and 11 mg/L, used here at about 100. Agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives 0.8 min against about 15 min. With CO₂ to pH 4.5 the model gives 13 min. The model's half-life falls 7.5 times from 15 to 35 °C, the quoted values 3.8 times. Open question; stage 1 of the test plan measures it."
+   "result": "checked by its authors at 7.7 and 11 mg/L, used here at about 100. Agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives 0.8 min against about 15 min. With CO₂ to pH 4.5 the model gives 13 min. The model's half-life falls 7.5 times from 15 to 35 °C, the quoted values 3.8 times. Open question; it gets measured beside the coupon test."
   },
   {
    "item": "Radical mechanism",

@@ -420,7 +420,7 @@ gives a little too much ozone in cold water and too little in hot water.</li>
 rate law gives these values for 5 mg/L, or for 90 mg/L when CO₂ brings the water to pH 4.5; at
 90 mg/L and pH 7 it gives under a minute. Dissolvers add CO₂ (MKS uses it as a dopant), which fits,
 but the quoted values do not state their concentration, and the rate law also shortens faster with
-temperature than they do. Which is right is open; stage 1 of the test plan measures it. The table in the
+temperature than they do. Which is right is open; it gets measured beside the coupon test. The table in the
 <a href="#chemistry">chemistry</a> section shows where it matters.</li>
 <li><b>Strip rate (c).</b> The yield is fitted to two of the three sources and the third is
 predicted: each comes out within a factor of 1.6.</li>
@@ -580,7 +580,10 @@ measured.
 <h3>Test plan</h3>
 <p class="text">
 The tests come in four stages, and each stage adds one part of the model, so the parts can be
-checked in order.
+checked in order. A coupon test comes before the rig: it shows whether the water or the reaction sets the
+pace (<a href="#reaction">instant or slow</a>). The strip runs use 200 mm wafers. The whole order of the
+work, with a pass mark for each step and rules for when to stop, is in the
+<a href="https://github.com/hashimishaque-platform/ozone-wafer-cleaning/blob/main/ROADMAP.md" target="_blank" rel="noopener">roadmap</a>.
 </p>
 <div class="scroll"><table class="data l" aria-label="Test stages">
 <tr><th>Stage</th><th>Wafer</th><th>Vary</th><th>Measure</th><th>Checks in the model</th></tr>
@@ -762,8 +765,8 @@ strip; AIT-607 decides between reclaim and drain.</p>
 <p class="text">The strip of 1 µm of resist until the slowest point is clear, plus a rinse of 30 s. The time to
 clear is the thickness over the strip rate of the slowest point, with resist on the whole wafer. If the model
 follows the resist as it clears, <span id="followed"></span>, because the clear middle no longer takes ozone and
-the edge gets more. The longer time is the one quoted here: it is the more cautious one, and nobody has measured
-that speed-up. Even so it is a best case: on <a href="#maps">published wafer maps</a> the model strips too fast. The
+the edge gets more. The longer time is the one quoted here: it is the more cautious one, and no measurement of
+that speed-up was found. Even so it is a best case: on <a href="#maps">published wafer maps</a> the model strips too fast. The
 open tool has the supply and the recovery units of the machine, and its operating point comes from the same search over 1800
 settings; only the gas over the film and the exhaust rate differ. The exhaust rates are inputs, 100 m³/h for an open
 chamber and 10 m³/h for the closed one, so the difference in exhaust air is an assumption and not a result. For
@@ -940,7 +943,8 @@ case comes closer to that, but the patent heats the wafer under cold water, whic
 A small coupon can tell the two apart before any machine is built. On a disc that turns in a bath of ozone water
 the transfer coefficient is known and rises with the root of the speed (Levich 1962). From 100 to 2000 rpm an
 instant reaction strips 4.5 times faster, the slow example <span id="coupon-slow"></span> times, and a very slow
-one no faster at all.
+one no faster at all. Above 4 the water sets the pace, below 2 the reaction, and in between both count. That is
+step 1 of the <a href="https://github.com/hashimishaque-platform/ozone-wafer-cleaning/blob/main/ROADMAP.md" target="_blank" rel="noopener">roadmap</a>.
 </p>
 </div>
 
@@ -998,7 +1002,7 @@ and the zone under the nozzle (r &lt; 10 mm) is not modelled.</li>
 is an extrapolation. Organic acids from the resist, which can scavenge radicals, are ignored.</li>
 <li>One calibrated yield describes the resist; implanted or hard-baked resists strip differently.</li>
 <li>The reaction at the resist is taken as instant. A slower one fits the published rates as well and would
-move the best temperature (Figure 17); its rate constant has not been measured.</li>
+move the best temperature (Figure 17); no published rate constant was found.</li>
 <li>The contactor efficiency is set by hand; bubble formation in supersaturated water is flagged
 but not modelled.</li>
 <li>UV-assisted ozone and peroxide chemistry is not included.</li>
