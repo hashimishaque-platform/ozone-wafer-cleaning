@@ -22,8 +22,12 @@ its own test.
       instant one; its k_s is an example, and only its activation energy is published (Lee, Park and
       Lim 2008, read in the abstract). The time to clear hardly changes, 2.28 against 2.17 min, but
       the best temperature moves from 30 to about 43 °C and spin and lid help less.
-- [ ] Wafer maps. The model against published strip rates at each radius, with what differs between
-      the set-ups.
+- [x] Wafer maps (25 December 2026). Four published maps of 200 mm wafers, model against measured at each
+      radius (Figure 18). The model is too fast on all of them, by 1.3, 1.5, 3.0 and 6.4 times on
+      average. Three were made with a disc that holds water over the wafer; the fourth has the open film
+      of the model and is the worst. Not checked yet: the maps of Kobayashi and Abe (2013, J-STAGE
+      kikaib.79.1900) and Arai et al. (2016, jjmf.30.288), because the papers could not be opened to read
+      their figures.
 - [ ] Decay. State at which ozone level the rate law was checked, and list the losses in the line, a
       tank and the film.
 - [ ] Order of the work. This list in the order desk work, coupons, the branch they point to, a
