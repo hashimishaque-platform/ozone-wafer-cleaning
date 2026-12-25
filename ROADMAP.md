@@ -12,10 +12,11 @@ its own test.
       search of the closed-loop machine, on 300 and 200 mm wafers. The lid makes the strip about 8 %
       faster on 300 mm and no faster on 200 mm. The difference in exhaust is the rate that was put
       in, 100 or 10 m³/h, and not a result.
-- [ ] Ozone balance. Stop counting ozone after the resist has cleared, so that the ozone used is the
-      resist removed divided by the yield, and quote one strip time: 2.28 min (steady model) or
-      1.90 min (stepped in time). At equal settings the lid is worth 8 % in the first and 3 % in the
-      second, so the choice matters for it too.
+- [x] Ozone balance (25 December 2026). Ozone counts only while there is resist left to react with, so
+      the ozone used is the resist removed divided by the yield: 12.4 % of the ozone made for the
+      machine, 2.6 % for the rig. One strip time is quoted, 2.28 min: the full layer at the slowest
+      point. With the clearing followed the last resist goes after 1.86 min, and the lid is then worth
+      4 % at equal settings instead of 8 %.
 - [ ] Speed of the reaction. A finite rate constant at the resist with an activation energy, next to
       the instant reaction; an example until it is measured.
 - [ ] Wafer maps. The model against published strip rates at each radius, with what differs between
