@@ -16,6 +16,8 @@ cross-check of every input against its source.
    ozone water is heated; the model has one temperature, so only the direction can be compared.
 5. The film. Mean film thickness against direct numerical simulation, and the wave regime.
 6. Wafer maps. The strip rate at each radius on four published maps of 200 mm wafers (MAPS below).
+7. Decay losses. What the rate law, and a quoted half-life, take in the supply line, on the wafer and
+   in a tank. The water of the machine comes from machine.json, so machine.py runs first.
 """
 import json
 import math
@@ -24,11 +26,12 @@ from pathlib import Path
 
 import numpy as np
 
-from dio3 import properties as P, decomposition as Dc, mechanism as M
+from dio3 import properties as P, decomposition as Dc, film as F, mechanism as M
 from dio3.calibration import LITERATURE, implied_yield, slow_example
 from dio3.carbonate import total_carbonate
 from dio3.process import Process, simulate
 from dio3.resist import Resist
+from dio3.supply import Supply
 
 here = Path(__file__).resolve().parent
 
@@ -144,6 +147,41 @@ def half_life_industry():
     }
 
 
+TANK_S = 60.0                  # s: an example, 2 L held for a flow of 2 L/min; neither the rig nor the machine has a tank
+
+
+def decay_losses():
+    """Share of the ozone that decays where the water waits, for the water of the machine and of the rig, for the
+    machine without CO2, and for the half-life that MKS quotes at pH 7 and 30 C (taken as first order)."""
+    m = json.loads((here / 'machine.json').read_text(encoding='utf-8'))['machine']
+    p1 = replace(Process(), T=m['settings']['T_C'] + 273.15, pH=m['settings']['pH'], flow_lpm=m['settings']['flow_lpm'],
+                 rpm=m['settings']['rpm'], supply=Supply(line_length=1.0, line_diameter=4e-3))
+    strong, p0 = P.mol_per_m3(m['footprint']['c_nozzle_mg_L']), Process()
+    rig = simulate(p0, profile_radii=())['supply']['c_nozzle']
+    stay = lambda p: F.residence_time(p.diameter / 2, p.flow_lpm / 60e3, p.rpm * 2 * math.pi / 60, P.kinematic_viscosity(p.T))
+    line = lambda p: math.pi * p.supply.line_diameter ** 2 / 4 * p.supply.line_length / (p.flow_lpm / 60e3)
+    waters = [
+        {'name': 'Machine', 'c': strong, 'pH': p1.pH, 'T': p1.T},
+        {'name': 'Machine without CO₂', 'c': strong, 'pH': 7.0, 'T': p1.T},
+        {'name': 'Test rig', 'c': rig, 'pH': p0.pH, 'T': p0.T},
+    ]
+    places = [('Film on the wafer, machine', stay(p1)), ('Film on the wafer, test rig', stay(p0)),
+              ('Supply line of the machine, 1 m of 4 mm', line(p1)), ('Supply line of the test rig, 5 m of 6 mm', line(p0)),
+              ('A tank that holds the water for a minute', TANK_S)]
+    quoted = dict(MKS_HALF_LIFE)[30.0] * 60.0
+    return {
+        'waters': [{'name': w['name'], 'ozone_mg_L': P.mg_per_L(w['c']), 'pH': w['pH'], 'T_C': w['T'] - 273.15,
+                    'half_life_min': Dc.half_life(w['c'], w['pH'], w['T']) / 60.0} for w in waters],
+        'quoted_half_life_min': quoted / 60.0,
+        'rows': [{'place': name, 'seconds': t, 'loss': [Dc.loss(w['c'], t, w['pH'], w['T']) for w in waters],
+                  'loss_quoted': 1.0 - 0.5 ** (t / quoted)} for name, t in places],
+        'checked_mg_L': Dc.K2_CHECKED_MG_L, 'runs_mg_L': [x * P.M_O3 * 1000 for x in Dc.K2_RUNS_MMOL_L],
+        'checked': [{'mg_L': c, 'reported_min': t, 'law_min': Dc.half_life(P.mol_per_m3(c), 7.0, Dc.T_BASE_REF) / 60.0}
+                    for c, t in zip(Dc.K2_CHECKED_MG_L, (14.0, 10.0))],
+        'times_checked': P.mg_per_L(strong) / (sum(Dc.K2_CHECKED_MG_L) / 2),
+    }
+
+
 def leave_one_out():
     """Fit the yield to two independent sources and predict the third (log mean of the two)."""
     pick = {'Abe et al. 2003': LITERATURE[0], 'NEC US 6,559,064': LITERATURE[1],
@@ -251,7 +289,7 @@ def inputs(sol, hl, mech, maps):
          'checked': 'De Smedt et al. (2002)', 'result': '3.1 h at pH 2.5 and 10 mg/L (3 to 4 h reported)'},
         {'item': 'Decay near neutral (k₂)', 'value': 'log k = −2.66 + 0.49 pH at 19 °C, 76 kJ/mol', 'source': 'Ershov and Morozov (2009)',
          'checked': 'Half-lives quoted by MKS (data sheet), ACM (US 12,334,367) and Sumco (US 7,678,200)',
-         'result': f"agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives {acm['model_pH7']:.1f} min against about 15 min. "
+         'result': f"checked by its authors at 7.7 and 11 mg/L, used here at about 100. Agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives {acm['model_pH7']:.1f} min against about 15 min. "
                    f"With CO₂ to pH 4.5 the model gives {acm['model_pH4_5']:.0f} min. The model's half-life falls "
                    f"{hl['temperature_ratio_15_35']['model']:.1f} times from 15 to 35 °C, the quoted values "
                    f"{hl['temperature_ratio_15_35']['quoted']:.1f} times. Open question; stage 1 of the test plan measures it."},
@@ -445,7 +483,7 @@ def figure_maps(maps, path):
 if __name__ == '__main__':
     sol, hl, loo, mech, maps = solubility(), half_life_industry(), leave_one_out(), mechanism_constants(), wafer_maps()
     out = {'solubility': sol, 'half_life': hl, 'leave_one_out': loo, 'heated_wafer': heated_wafer(), 'film': film(),
-           'mechanism': mech, 'wafer_maps': maps, 'inputs': inputs(sol, hl, mech, maps)}
+           'mechanism': mech, 'wafer_maps': maps, 'decay_losses': decay_losses(), 'inputs': inputs(sol, hl, mech, maps)}
     (here / 'validation.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     figure(sol, hl, loo, here / 'validation.svg')
     figure_maps(maps, here / 'wafer_maps.svg')
@@ -465,5 +503,12 @@ if __name__ == '__main__':
         print(f"leave out {r['left_out']}: published {r['published']:.0f}, predicted {r['predicted']:.0f} nm/min ({r['ratio']:.2f})")
     hw = out['heated_wafer']
     print(f"heated wafer: NEC 1 : 2 : 3; model 60 C x{hw['model_ratio_60C']:.2f}, 80 C x{hw['model_ratio_80C']:.2f}")
+    dl = out['decay_losses']
+    print('decay losses in %, for ' + '; '.join(f"{w['name']} {w['ozone_mg_L']:.0f} mg/L pH {w['pH']:g} {w['T_C']:.0f} C (half-life "
+                                                f"{w['half_life_min']:.2f} min)" for w in dl['waters'])
+          + f"; quoted half-life {dl['quoted_half_life_min']:.0f} min")
+    for row in dl['rows']:
+        print(f"  {row['place']:42s} {row['seconds']:7.3f} s  " + '  '.join(f'{100 * x:7.3f}' for x in row['loss'] + [row['loss_quoted']]))
+    print(f"k2: {dl['times_checked']:.1f} times the checked level; checks", dl['checked'], 'runs', dl['runs_mg_L'])
     print(f"mechanism: {mech}")
     print(f"wave parameter at mid-radius {out['film']['lambda_mid']:.1e} (waves below {out['film']['threshold']:.0e})")

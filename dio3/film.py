@@ -68,6 +68,12 @@ def film_thickness(r, Q, omega, nu):
     return (3.0 * nu * Q / (2.0 * math.pi * omega ** 2 * r ** 2)) ** (1.0 / 3.0)
 
 
+def residence_time(R, Q, omega, nu, r0=5e-3):
+    """Time the water spends between r0 and R, s: the volume of the film, the integral of 2 pi r h(r) dr,
+    over the flow. h falls with r^(-2/3), so the integral is 3/4 of 2 pi h(1 m) (R^(4/3) - r0^(4/3))."""
+    return 1.5 * math.pi * film_thickness(1.0, Q, omega, nu) * (R ** (4.0 / 3.0) - r0 ** (4.0 / 3.0)) / Q
+
+
 def inertia_ratio(r, Q, omega, nu):
     """Rough ratio of radial inertia to viscous force, (u h^2)/(nu r) with u the mean velocity."""
     h = film_thickness(r, Q, omega, nu)
