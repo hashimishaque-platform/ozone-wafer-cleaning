@@ -47,7 +47,7 @@ and safety, that happens on the finished rig, with an ozone sensor in the gap.
       fitted runs of 14 to 38 mg/L; tool water has about 100 mg/L, ten times the checked level. A table
       gives the losses: under 1 % on the wafer whichever half-life is right, 6 to 70 % in a tank that
       holds the water for a minute.
-- [ ] Order of the work. This file, with a test that holds its coupon table to the model.
+- [x] Order of the work (25 December 2026). This file, with a test that holds its coupon table to the model.
 - [ ] All gases in the bubble limit. The limit of twice the saturation counts ozone only. The water also
       carries oxygen and CO₂ from the generator gas, and bubbles form from the sum.
 - [ ] The gap to the wafer maps. Which loss would the model need to meet all four maps at once: more

@@ -85,9 +85,9 @@ best point of its own search, for 1 µm of resist.
 - **I quote one strip time, 2.28 min for the machine.** It is the thickness divided by the strip rate
   at the slowest point, with resist still on the whole wafer. If the model follows the resist as it
   clears, the last of it goes after 1.86 min, because the edge gets the ozone that the clear middle
-  no longer takes. I quote the longer time because nobody has measured that speed-up, and a recipe
-  that stops too early leaves resist at the edge. The choice also flatters the lid: at equal settings
-  it gains 8 % in the quoted time and 4 % when the clearing is followed.
+  no longer takes. I quote the longer time because I found no measurement of that speed-up, and a
+  recipe that stops too early leaves resist at the edge. The choice also flatters the lid: at equal
+  settings it gains 8 % in the quoted time and 4 % when the clearing is followed.
 - **The 8 % is for a smooth film.** Real films have waves that stir them. If that doubled the
   effective diffusivity of ozone in the film, to take an example, the machine would need 22 % less
   time than the open tool on 300 mm and 3 % less on 200 mm. Stage 2 of the test plan would show how
@@ -131,8 +131,8 @@ about 0.45 L of H₂O₂ and 2.4 L of H₂SO₄ per wafer (ACM Research).
 
 ## Does it agree with measurements?
 
-Partly, and the places where it does not are the interesting ones (`validation.py`; Figure 7 and
-two tables on the page).
+Partly, and the places where it does not are the interesting ones (`validation.py`; Figures 7
+and 18 and the tables beside them on the page).
 
 - **Solubility** holds up. Against nine measurements of Henry's constant since 1950 (Sander
   2023), the value I use is 0.91 times the median, and eight of the nine lie within 20 %.
@@ -419,7 +419,7 @@ What the model does not do, so nobody has to find out the hard way:
   (Figure 7b).
 - One calibrated yield describes the resist; implanted or hard-baked resists strip differently.
 - The reaction at the resist is taken as instant. A slower one fits the published rates as well and
-  would move the best temperature; nobody has measured its rate constant yet.
+  would move the best temperature; I found no published rate constant for it.
 - The contactor efficiency is set by hand; bubble formation in supersaturated water is flagged
   but not modelled. UV-assisted ozone and peroxide chemistry is not included.
 - The closed-loop machine is a design. Its numbers come from the model and from the assumptions
