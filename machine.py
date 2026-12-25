@@ -21,8 +21,10 @@ and the exhaust rate. The exhaust rate is an input (100 m3/h open, 10 m3/h close
 does not calculate how much air a chamber needs.
 
 The footprint per wafer counts the strip step only (1 um of resist on a 300 or a 200 mm wafer,
-until the slowest point is clear), plus a rinse that is the same for every option. Assumptions
-that do not come from the model are listed in ASSUMPTIONS with their sources.
+until the slowest point is clear), plus a rinse that is the same for every option. The ozone that
+reaches the resist is the resist removed divided by the yield, because a point that is clear takes
+no more; dio3/strip.py follows the clearing to show where the rest goes. Assumptions that do not
+come from the model are listed in ASSUMPTIONS with their sources.
 """
 import itertools
 import json
@@ -35,6 +37,7 @@ from dio3 import properties as P, film as F
 from dio3.process import Process, simulate
 from dio3.supply import Supply, deliver
 from dio3.resist import Resist
+from dio3.strip import strip, fates, resist_uptake
 
 here = Path(__file__).resolve().parent
 
@@ -83,6 +86,7 @@ def footprint(p: Process, r, recovery, heat_pump=False):
 
     recovery: with the heat exchanger at the drain and the oxygen loop, which need no cover.
     The exhaust air is the rate set in the process (an input) times the time to clear.
+    The ozone used is what the resist takes until it is gone, not the uptake at the start times t.
 
     The water is heated from the inlet to the contactor (if the contactor is warmer) and from the
     contactor to the process temperature; a chilled contactor means chilling first and heating
@@ -106,13 +110,13 @@ def footprint(p: Process, r, recovery, heat_pump=False):
     gen_kWh = o3_g * A['generator_Wh_per_g'] / 1000.0
     upw_kWh = water * A['upw_Wh_per_L'] / 1000.0
     exhaust_m3 = p.exhaust_m3h * t / 3600.0
-    used = r['budget']['resist'] * t                                # mol of ozone into the resist
+    used_g = resist_uptake(p) * P.M_O3 * 1e3                        # g of ozone that removes resist
     return {
         'time_to_clear_min': t / 60.0, 'strip_mean_nm_min': r['strip_mean'] * 6e10, 'nonuniformity': r['nonuniformity'],
         'water_L': water, 'ozone_g': o3_g, 'oxygen_NL': o2_NL, 'exhaust_m3': exhaust_m3,
         'energy_kWh': {'generator': gen_kWh, 'heating': heat_kWh, 'chiller': chill_kWh, 'ultrapure water': upw_kWh},
         'energy_total_kWh': gen_kWh + heat_kWh + chill_kWh + upw_kWh,
-        'ozone_used_fraction': used * P.M_O3 * 1e3 / o3_g if o3_g > 0 else 0.0,
+        'ozone_used_fraction': used_g / o3_g if o3_g > 0 else 0.0,
         'c_nozzle_mg_L': P.mg_per_L(s['c_nozzle']), 'supersaturation': s['supersaturation'],
     }
 
@@ -193,6 +197,13 @@ def chosen_case(cover, best, diameter=0.300):
                      best['T_contactor_C'] + 273.15, diameter=diameter, n_layers=48, n_steps=400)
 
 
+def followed(p):
+    """The strip followed in time: when the last resist goes, and where the ozone made has gone by the
+    quoted time to clear."""
+    s = strip(p)
+    return {'time_followed_min': s['time_followed'] / 60.0, 'ozone_fates': fates(p, s)}
+
+
 def record(p, r, info, space):
     """What machine.json keeps of a chosen setting. The mixing case doubles the diffusivity of ozone in the
     film, as waves that stir it could; the factor of 2 is an example, not a measurement."""
@@ -237,18 +248,22 @@ def contributions(rig_p, machine):
 
 
 def ring_options(best):
-    """A second dispense ring for the slow edge: time to clear and water for a few rings."""
+    """A second dispense ring for the slow edge: time to clear, water and ozone for a few rings. The gas flow
+    grows with the water, so the same share of the ozone dissolves; at the gas flow of the machine, 1 L/min
+    more water would have to take more ozone than the generator makes."""
     rows = []
     for r2, q2 in ((0.05, 0.5), (0.05, 1.0), (0.07, 1.0), (0.09, 1.0)):
-        p, _, _ = tool_case(True, best['T_C'] + 273.15, best['rpm'], best['flow_lpm'], best['gas_flow_Nlpm'], best['pH'],
-                            best['T_contactor_C'] + 273.15)
-        sup = p.supply
-        y_off, _ = offgas_mole_fraction(sup, (best['flow_lpm'] + q2) / 60e3, p.T, p.pH)
-        pr = Process(**{**p.__dict__, 'ring_radius': r2, 'ring_flow_lpm': q2, 'ambient': str(y_off * 1e6)})
+        gas_flow = best['gas_flow_Nlpm'] * (best['flow_lpm'] + q2) / best['flow_lpm']
+        p, _, _ = tool_case(True, best['T_C'] + 273.15, best['rpm'], best['flow_lpm'], gas_flow, best['pH'],
+                            best['T_contactor_C'] + 273.15, n_layers=48, n_steps=400)
+        y_off, _ = offgas_mole_fraction(p.supply, (best['flow_lpm'] + q2) / 60e3, p.T, p.pH)
+        pr = replace(p, ring_radius=r2, ring_flow_lpm=q2, ambient=str(y_off * 1e6))
         r = simulate(pr, profile_radii=())
         t = r['time_to_clear'] / 60.0
-        rows.append({'ring_radius_mm': r2 * 1000, 'ring_flow_lpm': q2, 'time_to_clear_min': t,
-                     'water_L': (best['flow_lpm'] + q2) * t + A['rinse_L'], 'nonuniformity': r['nonuniformity']})
+        rows.append({'ring_radius_mm': r2 * 1000, 'ring_flow_lpm': q2, 'gas_flow_Nlpm': gas_flow, 'time_to_clear_min': t,
+                     'water_L': (best['flow_lpm'] + q2) * t + A['rinse_L'],
+                     'ozone_g': r['supply']['ozone_from_generator'] * P.M_O3 * 1e3 * r['time_to_clear'],
+                     'nonuniformity': r['nonuniformity']})
     return rows
 
 
@@ -327,6 +342,11 @@ def main():
     best = {c: pick(spaces[c]) for c in cases}
     points = {(cover, d): chosen_case(cover, best[cover, d], d) for cover, d in cases}
     tools = {c: record(*points[c], spaces[c]) for c in cases}
+    uncovered = replace(points[True, 0.300][0], ambient='air', exhaust_m3h=A['open_exhaust_m3h'])
+    with ProcessPoolExecutor() as pool:
+        rig_strip, uncovered_strip, *strips = pool.map(followed, [p0, uncovered] + [points[c][0] for c in cases])
+    for c, s in zip(cases, strips):
+        tools[c].update(s)
     space, (p1, r1, _) = spaces[True, 0.300], points[True, 0.300]
     machine_fp, open_fp = tools[True, 0.300]['footprint'], tools[False, 0.300]['footprint']
     bare = simulate(replace(p1, resist=Resist(k_wall_ref=0.0)), profile_radii=())
@@ -342,9 +362,10 @@ def main():
         'assumptions': {k: {'value': v[0], 'note': v[1]} for k, v in ASSUMPTIONS.items()},
         'rig': {'settings': {'T_C': 25.0, 'rpm': 500.0, 'flow_lpm': 1.5, 'gas_g_per_Nm3': 200.0, 'gas_flow_Nlpm': 2.0,
                              'ambient': 'air'}, 'footprint': rig_fp,
-                'budget_mol_s': r0['budget']},
+                'budget_mol_s': r0['budget'], **rig_strip},
         'open_tool': tools[False, 0.300],
         'machine': tools[True, 0.300],
+        'machine_without_cover': {'time_to_clear_min': simulate(uncovered, profile_radii=())['time_to_clear'] / 60.0, **uncovered_strip},
         'wafer_200mm': {'open_tool': tools[False, 0.200], 'machine': tools[True, 0.200]},
         'steps': steps,
         'endpoint': endpoint,
@@ -357,13 +378,19 @@ def main():
     (here / 'machine.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     figure(space, rig_fp, open_fp, machine_fp, here / 'machine_space.svg')
     f = lambda d: {k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items() if k != 'energy_kWh'}
+    share = lambda s: f"last resist after {s['time_followed_min']:.3f} min when followed; of the ozone made: " + ', '.join(
+        f'{k} {100 * v:.1f} %' for k, v in s['ozone_fates'].items())
     print('rig     ', f(rig_fp))
+    print('   ', share(rig_strip))
     for (cover, d), t in tools.items():
         name = f"{'machine' if cover else 'open tool'}, {d * 1000:.0f} mm"
         print(f"{name}: searched {t['searched']} settings, {t['feasible']} feasible")
         print('   ', f(t['settings']))
         print('   ', f(t['footprint']))
+        print('   ', share(t))
         print('    with twice the diffusivity in the film:', round(t['time_to_clear_mixing_x2_min'], 3), 'min')
+    w = out['machine_without_cover']
+    print(f"the machine without its cover: {w['time_to_clear_min']:.3f} min, {w['time_followed_min']:.3f} min when followed")
     for row in rings:
         print('ring', {k: round(v, 3) for k, v in row.items()})
     for row in steps:

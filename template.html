@@ -337,8 +337,9 @@ nozzle that swings across the wafer evens this out; that is not modelled yet. Th
 the resist is set by the slowest point.
 </p>
 <p>
-<b>Ozone use and safety.</b> The results table gives the ozone used per wafer and the share of it
-that reaches the resist. Ozone that escapes from the film, and the undissolved ozone from the
+<b>Ozone use and safety.</b> The results table gives the ozone dispensed per wafer and the share of
+the ozone made that removes resist. A point that is clear takes no more ozone, so over a whole strip
+that is the resist removed divided by the yield. Ozone that escapes from the film, and the undissolved ozone from the
 contactor, must go through an ozone destruct unit. For comparison, the OSHA limit for workplace air
 is 0.1 ppm averaged over 8 h, the NIOSH ceiling is 0.1 ppm, and 5 ppm is immediately dangerous to
 life or health (NIOSH). The exhaust concentration on the page assumes the released ozone mixes
@@ -719,7 +720,11 @@ the loops. AIT-505 (ozone and CO₂ in the cover gas) and AIT-606 (ozone in the 
 strip; AIT-607 decides between reclaim and drain.</p>
 
 <h3>Operating point and use per wafer</h3>
-<p class="text">The strip of 1 µm of resist until the slowest point is clear, plus a rinse of 30 s. The open tool
+<p class="text">The strip of 1 µm of resist until the slowest point is clear, plus a rinse of 30 s. The time to
+clear is the thickness over the strip rate of the slowest point, with resist on the whole wafer. If the model
+follows the resist as it clears, <span id="followed"></span>, because the clear middle no longer takes ozone and
+the edge gets more. The longer time is the one quoted here: it is the more cautious one, and nobody has measured
+that speed-up. The open tool
 has the supply and the recovery units of the machine, and its operating point comes from the same search over 1800
 settings; only the gas over the film and the exhaust rate differ. The exhaust rates are inputs, 100 m³/h for an open
 chamber and 10 m³/h for the closed one, so the difference in exhaust air is an assumption and not a result. For
@@ -753,7 +758,8 @@ instead of 100 m³/h. The generator runs at 1 NL/min, not 3: that takes 9 % long
 Two ideas were tried in the model and dropped. Megasonics make the slowest point slower here: they
 speed the uptake near the centre, which leaves less ozone for the edge. Dussault et al. also saw a
 lower rate with more megasonic power, though in a different set-up. A second ring of nozzles at 50 mm
-shortens the strip by 16 % but needs 22 % more water. One idea is kept as an option: used as a heat pump,
+with 1 L/min shortens the strip by 19 %, but needs half as much gas again, 19 % more water and 22 % more
+ozone. One idea is kept as an option: used as a heat pump,
 the chiller puts the heat it takes out before the contactor, and its own work, back into the water after
 the contactor, so the heater has nothing left to do and the electricity per wafer falls by about a further
 third (last row).
@@ -1142,7 +1148,7 @@ function drawFig2(r, p) {
     lx += w;
   }
   $('cap2').innerHTML = `<b>Figure 2.</b> Ozone flows in mg/min. Top: generator output, of which ${fmt(100 * Math.min(dis, gen) / Math.max(gen, 1e-30), 2)} % dissolves. ` +
-    `Bottom: what happens to the dissolved ozone; ${fmt(100 * b.resist / (total / (M_O3 * 1e6 * 60)), 2)} % of it reaches the resist.`;
+    `Bottom: what happens to the dissolved ozone while resist still covers the whole wafer; ${fmt(100 * b.resist / (total / (M_O3 * 1e6 * 60)), 2)} % of it reaches the resist.`;
 }
 
 // ---------------------------------------------------------------- Figure 3: ozone across the film
@@ -1183,6 +1189,9 @@ function drawFig3(r, p, radii) {
 function showResults(r, p) {
   const s = r.supply;
   const nm = (v) => fmt(v * 6e10, 3);
+  // a clear point takes no more ozone: over a whole strip the resist takes its volume over the yield
+  const uptake = Math.PI * p.diameter ** 2 / 4 * p.resist_thickness / p.resist.yield_m3_per_mol;
+  const made = s.ozone_from_generator * r.time_to_clear;
   const rows = [
     ['Ozone in the generator gas', `${fmt(p.supply.gas_g_per_Nm3)} g/Nm³ (${fmt(s.wt_gas * 100, 3)} wt %)`],
     ['Ozone leaving the contactor', `${fmt(mgL(s.c_contactor_out), 3)} mg/L`],
@@ -1197,6 +1206,7 @@ function showResults(r, p) {
     ['Non-uniformity (max − min) / (2 mean)', `${fmt(r.nonuniformity * 100, 3)} %`],
     [`Time to clear ${fmt(p.resist_thickness * 1e6)} µm (slowest point)`, fmtMin(r.time_to_clear)],
     ['Ozone dispensed per wafer', `${fmt(r.ozone_per_wafer_g * 1000, 3)} mg`],
+    ['Ozone made that removes resist', isFinite(made) && made > 0 ? `${fmt(100 * uptake / made, 2)} %, ${fmt(uptake * M_O3 * 1e6, 3)} mg` : 'none'],
     ['Ozone released into the chamber', `${fmt(Math.max(-r.budget.gas_exchange, 0) * M_O3 * 1e6 * 60, 3)} mg/min`],
     [`Ozone in the exhaust at ${fmt(p.exhaust_m3h)} m³/h`, `${fmt(r.exhaust_ppm, 3)} ppm`],
     ['Resist yield', `${fmt(p.resist.yield_m3_per_mol * 1e6, 3)} cm³ of resist per mol of ozone`],
@@ -1509,13 +1519,17 @@ function showMachine() {
     const ind = label.startsWith('  ');
     html += `<tr><td${ind ? ' style="padding-left:1.4em"' : ''}>${label.trim()}</td><td>${fmt(get(rf), 3)}</td><td>${fmt(get(of), 3)}</td><td>${fmt(get(mf), 3)}</td><td>${change(get(mf), get(of))}</td><td class="l"></td></tr>`;
   }
-  html += `<tr><td>Share of the ozone made that reaches the resist</td><td>${fmt(rf.ozone_used_fraction * 100, 2)} %</td><td>${fmt(of.ozone_used_fraction * 100, 2)} %</td><td>${fmt(mf.ozone_used_fraction * 100, 2)} %</td><td></td><td class="l"></td></tr>`;
+  const share = (x) => `<td>${x < 0.001 ? '&lt; 0.1' : fmt(x * 100, x < 0.01 ? 1 : 3)} %</td>`;
+  html += `<tr><td>Ozone made that removes resist</td>${[rf, of, mf].map((f) => share(f.ozone_used_fraction)).join('')}<td></td><td class="l"></td></tr>`;
+  for (const [label, k] of [['never dissolves', 'not_dissolved'], ['escapes from the film', 'gas'], ['leaves with the drain', 'drain'], ['decays in the water', 'decayed']]) {
+    html += `<tr><td style="padding-left:1.4em">${label}</td>${[m.rig, m.open_tool, m.machine].map((t) => share(t.ozone_fates[k])).join('')}<td></td><td class="l"></td></tr>`;
+  }
   html += `<tr><td>Acid and peroxide (L)</td><td>none</td><td>none</td><td>none</td><td></td><td class="l">${fmt(m.spm.H2O2_L, 2)} H₂O₂ and ${fmt(m.spm.H2SO4_L, 2)} H₂SO₄, at 120 °C</td></tr>`;
   $('machine-footprint').innerHTML = html;
-  let sh = '<tr><th class="l">Change, one at a time</th><th>Time to clear (min)</th><th>Water (L)</th><th>Ozone (g)</th><th>Oxygen (NL)</th><th>Electricity (kWh)</th><th>Exhaust (m³)</th><th>Ozone to the resist</th></tr>';
+  let sh = '<tr><th class="l">Change, one at a time</th><th>Time to clear (min)</th><th>Water (L)</th><th>Ozone (g)</th><th>Oxygen (NL)</th><th>Electricity (kWh)</th><th>Exhaust (m³)</th><th>Ozone made that removes resist</th></tr>';
   for (const r of m.steps) {
     sh += `<tr><td>${r.step}</td><td>${fmt(r.time_to_clear_min, 3)}</td><td>${fmt(r.water_L, 3)}</td><td>${fmt(r.ozone_g, 3)}</td>` +
-      `<td>${fmt(r.oxygen_NL, 2)}</td><td>${fmt(r.energy_kWh, 2)}</td><td>${fmt(r.exhaust_m3, 2)}</td><td>${fmt(r.ozone_used_fraction * 100, 2)} %</td></tr>`;
+      `<td>${fmt(r.oxygen_NL, 2)}</td><td>${fmt(r.energy_kWh, 2)}</td><td>${fmt(r.exhaust_m3, 2)}</td><td>${fmt(r.ozone_used_fraction * 100, 3)} %</td></tr>`;
   }
   $('machine-steps').innerHTML = sh;
   const names = { generator_Wh_per_g: 'Ozone generator (Wh per g)', upw_Wh_per_L: 'Ultrapure water (Wh per L)', upw_inlet_C: 'Water supplied at (°C)',
@@ -1528,6 +1542,7 @@ function showMachine() {
     ah += `<tr><td>${names[k] || k}</td><td>${val}</td><td>${v.note}</td></tr>`;
   }
   $('machine-assumptions').innerHTML = ah;
+  $('followed').textContent = `the last of it goes after ${fmt(m.machine.time_followed_min, 3)} instead of ${fmt(mf.time_to_clear_min, 3)} min on the machine`;
   const ep = m.endpoint;
   $('ep-drain').textContent = `${fmt(ep.drain_with_resist_mg_L, 3)} mg/L of ozone while resist remains and ${fmt(ep.drain_bare_mg_L, 3)} mg/L once it is gone`;
 }
