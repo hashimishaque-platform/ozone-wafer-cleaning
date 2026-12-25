@@ -78,14 +78,22 @@ removed are accounted for.
 | Ozone in the film | Convection outward, diffusion across the film, decay, exchange with the gas over the film, and uptake at the resist; backward Euler in the radius, Newton iterations, tridiagonal solve |
 | Strip | Stepped in time: where the resist is gone the wafer takes up no more ozone, so more reaches the resist further out |
 
-Results at the two presets, for 1 µm of resist on a 300 mm wafer:
+Results at the two presets and for an open tool on equal terms, for 1 µm of resist on a 300 mm
+wafer:
 
-| | Machine design point | Open process |
-|---|---|---|
-| Time to clear, stepped in time (min) | 1.90 | 7.35 |
-| Time to clear, steady model (min) | 2.28 | 8.09 |
-| Share of the ozone made that reaches the resist | 15 % | 3 % |
-| Ozone made per wafer (g) | 0.57 | 2.9 |
+| | Machine design point | Open tool, same supply and search | Open process, the rig at default settings |
+|---|---|---|---|
+| Time to clear, stepped in time (min) | 1.90 | 2.06 | 7.35 |
+| Time to clear, steady model (min) | 2.28 | 2.47 | 8.09 |
+| Share of the ozone made that reaches the resist | 15 % | 14 % | 3 % |
+| Ozone made per wafer (g) | 0.57 | 0.62 | 2.9 |
+
+The machine and the rig at default settings are not a fair pair: one is tuned, the other is not.
+The middle column is the fair one. It has the supply of the machine, room air over the film and
+25 °C water, where the search in `machine.py` puts an open tool. To see it on the page, pick the
+machine design point, set the gas over the film to nitrogen and the water to 25 °C. At the 30 °C of
+the machine the open tool takes 1.96 min stepped in time, so there the lid is worth only 3 %,
+against 8 % in the steady model.
 
 The steady model, used in the rest of the project, takes the strip rate of the full resist layer
 and the slowest point on the wafer; it is the more cautious of the two. The stepped simulation

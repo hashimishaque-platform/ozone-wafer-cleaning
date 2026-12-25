@@ -28,13 +28,13 @@
    "value": 0.75,
    "note": "rinse with ozone-free water, 30 s at 1.5 L/min, the same for every option"
   },
-  "rig_exhaust_m3h": {
+  "open_exhaust_m3h": {
    "value": 100.0,
-   "note": "open chamber of the test rig"
+   "note": "open chamber, on the test rig and on the open tool; set, not calculated"
   },
   "machine_exhaust_m3h": {
    "value": 10.0,
-   "note": "enclosure purge of the closed module, plus the cover gas"
+   "note": "enclosure purge of the closed module, plus the cover gas; set, not calculated"
   },
   "spm_per_wafer_L": {
    "value": [
@@ -81,6 +81,52 @@
    "closure": -1.6940658945086007e-21
   }
  },
+ "open_tool": {
+  "settings": {
+   "T_C": 25.0,
+   "rpm": 1600.0,
+   "flow_lpm": 2.0,
+   "gas_g_per_Nm3": 300.0,
+   "gas_flow_Nlpm": 1.0,
+   "pH": 4.5,
+   "T_contactor_C": 10.0,
+   "wafer_mm": 300.0,
+   "exhaust_m3h": 100.0,
+   "cover_gas_ozone_vol_pct": 0.0,
+   "cover_gas_depletion": 0.0,
+   "h_edge_um": 28.228695231128988
+  },
+  "footprint": {
+   "time_to_clear_min": 2.4611500586751562,
+   "strip_mean_nm_min": 572.4957247396898,
+   "nonuniformity": 0.5742550628491707,
+   "water_L": 5.6723001173503125,
+   "ozone_g": 0.738345017602547,
+   "oxygen_NL": 0.9844600234700626,
+   "exhaust_m3": 4.101916764458593,
+   "energy_kWh": {
+    "generator": 0.008860140211230565,
+    "heating": 0.03419068763317665,
+    "chiller": 0.018994826462875914,
+    "ultrapure water": 0.05105070105615281
+   },
+   "energy_total_kWh": 0.11309635536343593,
+   "ozone_used_fraction": 0.1620533548299537,
+   "c_nozzle_mg_L": 100.79199948762177,
+   "supersaturation": 1.4793448225108219
+  },
+  "budget_mol_s": {
+   "in": 6.999736064531979e-05,
+   "resist": 1.6881261180669377e-05,
+   "gas_exchange": -3.0571518153250737e-05,
+   "decomposed": 4.3529666137559345e-09,
+   "edge": 2.2540228344785955e-05,
+   "closure": -4.0657581468206416e-20
+  },
+  "time_to_clear_mixing_x2_min": 3.184579507385733,
+  "searched": 1800,
+  "feasible": 1053
+ },
  "machine": {
   "settings": {
    "T_C": 30.0,
@@ -90,6 +136,8 @@
    "gas_flow_Nlpm": 1.0,
    "pH": 4.5,
    "T_contactor_C": 10.0,
+   "wafer_mm": 300.0,
+   "exhaust_m3h": 10.0,
    "cover_gas_ozone_vol_pct": 5.068001320352809,
    "cover_gas_depletion": 0.0,
    "h_edge_um": 27.223004132415127
@@ -120,27 +168,103 @@
    "decomposed": 6.92521360763676e-09,
    "edge": 2.625256863910657e-05,
    "closure": -2.710505431213761e-20
-  }
+  },
+  "time_to_clear_mixing_x2_min": 2.489866322621075,
+  "searched": 1800,
+  "feasible": 1053
  },
- "machine_without_cover_gas": {
-  "footprint": {
-   "time_to_clear_min": 2.466317135356157,
-   "strip_mean_nm_min": 615.3263303138937,
-   "nonuniformity": 0.6197777816454364,
-   "water_L": 5.682634270712314,
-   "ozone_g": 0.7398951406068472,
-   "oxygen_NL": 2.466317135356157,
-   "exhaust_m3": 4.110528558926928,
-   "energy_kWh": {
-    "generator": 0.008878741687282168,
-    "heating": 0.11404813691426356,
-    "chiller": 0.01900802281904393,
-    "ultrapure water": 0.05114370843641083
+ "wafer_200mm": {
+  "open_tool": {
+   "settings": {
+    "T_C": 35.0,
+    "rpm": 1600.0,
+    "flow_lpm": 2.0,
+    "gas_g_per_Nm3": 300.0,
+    "gas_flow_Nlpm": 1.0,
+    "pH": 5.6,
+    "T_contactor_C": 10.0,
+    "wafer_mm": 200.0,
+    "exhaust_m3h": 100.0,
+    "cover_gas_ozone_vol_pct": 0.0,
+    "cover_gas_depletion": 0.0,
+    "h_edge_um": 34.48658472079033
    },
-   "energy_total_kWh": 0.1930786098570005,
-   "ozone_used_fraction": 0.17413119666696397,
-   "c_nozzle_mg_L": 100.75670150849584,
-   "supersaturation": 1.7265814459800715
+   "footprint": {
+    "time_to_clear_min": 1.473963457499623,
+    "strip_mean_nm_min": 789.5710039233658,
+    "nonuniformity": 0.37849617268930597,
+    "water_L": 3.697926914999246,
+    "ozone_g": 0.442189037249887,
+    "oxygen_NL": 0.5895853829998492,
+    "exhaust_m3": 2.456605762499372,
+    "energy_kWh": {
+     "generator": 0.005306268446998643,
+     "heating": 0.034024425436615616,
+     "chiller": 0.01134147514553854,
+     "ultrapure water": 0.03328134223499321
+    },
+    "energy_total_kWh": 0.083953511264146,
+    "ozone_used_fraction": 0.0993560741645786,
+    "c_nozzle_mg_L": 100.35330588090027,
+    "supersaturation": 1.9977059555273147
+   },
+   "budget_mol_s": {
+    "in": 6.969269961310906e-05,
+    "resist": 1.0350022309739846e-05,
+    "gas_exchange": -2.0960076377793063e-05,
+    "decomposed": 2.6748369129836642e-08,
+    "edge": 3.8355852556446326e-05,
+    "closure": -1.3552527156068805e-20
+   },
+   "time_to_clear_mixing_x2_min": 1.1130155955102554,
+   "searched": 1800,
+   "feasible": 1128
+  },
+  "machine": {
+   "settings": {
+    "T_C": 35.0,
+    "rpm": 1600.0,
+    "flow_lpm": 2.0,
+    "gas_g_per_Nm3": 300.0,
+    "gas_flow_Nlpm": 1.0,
+    "pH": 5.6,
+    "T_contactor_C": 10.0,
+    "wafer_mm": 200.0,
+    "exhaust_m3h": 10.0,
+    "cover_gas_ozone_vol_pct": 5.068001320352809,
+    "cover_gas_depletion": 0.0,
+    "h_edge_um": 34.48658472079033
+   },
+   "footprint": {
+    "time_to_clear_min": 1.4697119261315643,
+    "strip_mean_nm_min": 789.8168127824734,
+    "nonuniformity": 0.3771359514010543,
+    "water_L": 3.6894238522631286,
+    "ozone_g": 0.44091357783946944,
+    "oxygen_NL": 0.5878847704526258,
+    "exhaust_m3": 0.24495198768859408,
+    "energy_kWh": {
+     "generator": 0.005290962934073633,
+     "heating": 0.03392628466434075,
+     "chiller": 0.01130876155478025,
+     "ultrapure water": 0.033204814670368156
+    },
+    "energy_total_kWh": 0.08373082382356278,
+    "ozone_used_fraction": 0.09938809508925871,
+    "c_nozzle_mg_L": 100.35330588090027,
+    "supersaturation": 1.9977059555273147
+   },
+   "budget_mol_s": {
+    "in": 6.969269961310906e-05,
+    "resist": 1.0353357961712855e-05,
+    "gas_exchange": -1.716011536467235e-05,
+    "decomposed": 2.752116776961148e-08,
+    "edge": 4.215170511895425e-05,
+    "closure": -6.776263578034403e-21
+   },
+   "time_to_clear_mixing_x2_min": 1.0745509043463222,
+   "searched": 1800,
+   "feasible": 1128
   }
  },
  "steps": [
@@ -181,19 +305,31 @@
    "c_nozzle_mg_L": 100.75670150849584
   },
   {
+   "step": "Recovery of heat and oxygen (needs no cover)",
+   "time_to_clear_min": 2.466317135356157,
+   "water_L": 5.682634270712314,
+   "ozone_g": 0.7398951406068472,
+   "oxygen_NL": 0.9865268541424629,
+   "energy_kWh": 0.12464972770844235,
+   "exhaust_m3": 4.110528558926928,
+   "ozone_used_fraction": 0.17413119666696397,
+   "supersaturation": 1.7265814459800715,
+   "c_nozzle_mg_L": 100.75670150849584
+  },
+  {
    "step": "Cover with the contactor off-gas",
    "time_to_clear_min": 2.2791294499991515,
    "water_L": 5.308258899998303,
    "ozone_g": 0.6837388349997455,
-   "oxygen_NL": 2.2791294499991515,
-   "energy_kWh": 0.17893670543809298,
+   "oxygen_NL": 0.9116517799996606,
+   "energy_kWh": 0.11570141493163574,
    "exhaust_m3": 3.7985490833319187,
    "ozone_used_fraction": 0.17643258233426062,
    "supersaturation": 1.7265814459800715,
    "c_nozzle_mg_L": 100.75670150849584
   },
   {
-   "step": "Recovery of heat and oxygen, small exhaust",
+   "step": "Exhaust set to 10 instead of 100 m³/h (an input)",
    "time_to_clear_min": 2.2791294499991515,
    "water_L": 5.308258899998303,
    "ozone_g": 0.6837388349997455,
@@ -271,6 +407,43 @@
   "note": "single-wafer SPM: about 0.45 L of H2O2 and 2.4 L of H2SO4 per wafer, from the savings ACM Research reports for 2000 wafers a day (852 L/day of H2O2 is 94 %, 1608 L/day of H2SO4 is 33 %); SPM 4:1 at 120 C"
  },
  "search": {
+  "grid": {
+   "T_contactor": [
+    293.15,
+    283.15
+   ],
+   "pH": [
+    4.5,
+    5.6
+   ],
+   "gas_flow": [
+    1.0,
+    2.0,
+    3.0
+   ],
+   "q": [
+    0.5,
+    0.8,
+    1.0,
+    1.5,
+    2.0
+   ],
+   "T": [
+    298.15,
+    303.15,
+    308.15,
+    313.15,
+    318.15,
+    323.15
+   ],
+   "rpm": [
+    300.0,
+    500.0,
+    800.0,
+    1200.0,
+    1600.0
+   ]
+  },
   "n": 1800,
   "feasible": 1053,
   "pareto": [

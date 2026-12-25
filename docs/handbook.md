@@ -1,6 +1,6 @@
 # Handbook: closed-loop ozone-water resist strip
 
-Hashim Ishaque, October 2026
+Hashim Ishaque, October 2026, revised December 2026
 
 ## How to read this handbook
 
@@ -9,8 +9,8 @@ This handbook explains the project from the ground up: why it exists, how each p
 Three rules hold everywhere:
 
 - Every number is either a model result or a published value. Nothing has been built or measured yet.
-- "Open process" means the baseline: ozone water on a spinning wafer under room air, as on the test rig. "Closed loop" or "the machine" means the new design.
-- Results are for 1 µm of resist on a 300 mm wafer, plus a 30 s rinse.
+- "Open process" means the test rig at its default settings: ozone water on a spinning wafer under room air. "Open tool" means the same under room air, but with the supply, the recovery units and the search of the machine. "Closed loop" or "the machine" means the new design with a lid.
+- Results are for 1 µm of resist on a 300 mm wafer, unless 200 mm is stated, plus a 30 s rinse.
 
 | Unit | Meaning |
 | --- | --- |
@@ -26,7 +26,7 @@ The order is first why, then how: the physics, the equations, the checks, the ri
 
 ## Why: the problem with resist strip today
 
-An open ozone-water strip puts only about 3 % of the ozone it makes into the resist. The closed-loop design raises that to about 18 % and strips 3.5 times faster, in the model.
+An open ozone-water strip at ordinary settings puts only about 3 % of the ozone it makes into the resist. In the model, a better supply and better settings make it 3.3 times faster, and that needs no lid. The lid of the closed-loop design adds about 8 % on a 300 mm wafer and nothing on 200 mm.
 
 ### What resist strip is
 
@@ -45,7 +45,7 @@ The SPM volumes come from savings that [ACM Research reports for 2000 wafers a d
 
 ### What an open ozone process wastes
 
-In the model of the open process, 83 % of the ozone never dissolves: it goes from the dissolver straight to the destruct unit. Of the ozone that does dissolve, more than a third escapes from the film into the room air, and more than 40 % flies off the wafer edge into the drain. The chamber needs about 100 m³/h of exhaust, and the oxygen, the water and the heat are all used once. Section "The numbers" shows the full split.
+In the model of the open process, 83 % of the ozone never dissolves: it goes from the dissolver straight to the destruct unit. Of the ozone that does dissolve, more than a third escapes from the film into the room air, and more than 40 % flies off the wafer edge into the drain. The exhaust is set to 100 m³/h, and the oxygen, the water and the heat are all used once. Section "The numbers" shows the full split.
 
 ### Why it matters now
 
@@ -255,7 +255,7 @@ The NEC patent reports 2 and 3 times the strip rate with a heated wafer. With th
 
 ### Automated tests
 
-Twenty tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that a second ring of nozzles conserves ozone, and that the strip rate moves the right way with every setting.
+Twenty-eight tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, and that the open tool and the machine go through the same search.
 
 ### What this means
 
@@ -332,10 +332,12 @@ Each loop closes one loss of the open process: ozone that never dissolves, oxyge
 
 | Loop | What it does | Effect per wafer, in the model |
 | --- | --- | --- |
-| Ozone cascade | The off-gas of the contactor, about 5 % ozone, is fed under the lid as the gas over the film instead of going to the destruct | The film loses 36 % of its ozone instead of 46 %; the strip is 8 % faster (2.47 to 2.28 min); the exhaust drops from 100 to 10 m³/h |
+| Ozone cascade | The off-gas of the contactor, about 5 % ozone, is fed under the lid as the gas over the film instead of going to the destruct | The film loses 36 % of its ozone instead of 46 %; at the same settings a 300 mm wafer strips 8 % faster (2.47 to 2.28 min), a 200 mm wafer no faster |
 | Oxygen loop | Gas from the gap passes a destruct (heated catalyst), a dryer and a blower back to the generator; a bleed of 20 to 50 % keeps nitrogen and CO₂ down | 60 % of the oxygen is recovered, so the oxygen bought falls from 2.3 to 0.9 NL |
 | Heat recovery | A counterflow PFA tube-in-tube exchanger lets the warm drain heat the cold ozone water | 12 K of the 20 K rise from 10 to 30 °C, at an effectiveness of 0.6 |
 | Water reclaim | The drain is freed of ozone (UV, catalyst or degassing membrane), checked for TOC and conductivity, and returned to the ultrapure-water plant | Possible because the drain holds only ozone, CO₂ and small organic acids, with no acid, peroxide or TMAH |
+
+Only the ozone cascade needs the lid. The loops for oxygen, heat and water work on an open tool as well.
 
 ### The supply, in order
 
@@ -397,7 +399,34 @@ Every part has been done somewhere before. What the sources checked do not show 
 
 ## The numbers, and how each is calculated
 
-Per wafer, the machine clears 1 µm in 2.28 min instead of 8.08, with 59 % less water, 79 % less ozone made, 94 % less oxygen bought, about half the electricity and 97 % less exhaust. This section gives the settings behind those numbers and the arithmetic for each one.
+On equal terms the lid is worth about 8 % on a 300 mm wafer: the machine clears 1 µm in 2.28 min, an open tool with the same supply, recovery and search in 2.46 min. On 200 mm both take 1.47 min. This section gives that comparison first, then the settings behind the numbers and the arithmetic for each one.
+
+### The fair comparison
+
+The test rig at its default settings needs 8.08 min, so next to it the machine looks 3.5 times faster. But the rig is a starting point and the machine is the best of 1800 settings. For a fair comparison the open tool gets everything that does not need a lid: the same generator gas, contactor and line, the same recovery of heat and oxygen, and the same search with the same settings, limits and rule. Two things then differ, the gas over the film and the exhaust rate.
+
+|  | Open tool, 300 mm | Machine, 300 mm | Open tool, 200 mm | Machine, 200 mm |
+| --- | --- | --- | --- | --- |
+| Water at the wafer | 25 °C, pH 4.5 | 30 °C, pH 4.5 | 35 °C, pH 5.6 | 35 °C, pH 5.6 |
+| Supersaturation at the nozzle | 1.48 | 1.73 | 2.00 | 2.00 |
+| Time to clear (min) | 2.46 | 2.28 | 1.47 | 1.47 |
+| Water (L) | 5.67 | 5.31 | 3.70 | 3.69 |
+| Ozone made (g) | 0.738 | 0.684 | 0.442 | 0.441 |
+| Oxygen bought (NL) | 0.98 | 0.91 | 0.59 | 0.59 |
+| Electricity (kWh) | 0.113 | 0.116 | 0.084 | 0.084 |
+| Exhaust air (m³) | 4.10 | 0.38 | 2.46 | 0.24 |
+| Exhaust rate, an input (m³/h) | 100 | 10 | 100 | 10 |
+| Dissolved ozone that escapes from the film | 44 % | 36 % | 30 % | 25 % |
+| Time with twice the diffusivity in the film (min) | 3.18 | 2.49 | 1.11 | 1.07 |
+
+All four searches land on 1600 rpm, 2 L/min, 1 NL/min of gas at 300 g/Nm³ and a contactor at 10 °C.
+
+- **Why the lid helps on 300 mm.** Ozone leaves the top of the film on the way out, and the edge sets the time. At 150 mm the water has been on the wafer for 86 ms. Ozone diffuses about 27 µm in that time (√(4Dt), with D the diffusivity and t the time), and the film there is 27 µm thick, so the loss at the top is felt at the resist. At equal settings the lid raises the strip rate at the edge by 8 %.
+- **Why it does nothing on 200 mm.** At 100 mm the water has been on the wafer for 50 ms, ozone has diffused about 20 µm, and the film is 36 µm thick. The lid still keeps ozone in the water, but the resist does not see the difference (0.2 %), and the ozone saved leaves with the drain.
+- **Exhaust.** The rates of 100 and 10 m³/h are inputs. The model multiplies them by the time to clear and says nothing about how much air a chamber needs. At equal rates the machine would use 7 % less air, the same as its time.
+- **Electricity.** The machine uses 2 % more, because its best point is 5 °C warmer. At the same 30 °C the lid saves 7 % (0.125 to 0.116 kWh).
+- **More gas.** With 3 NL/min the off-gas is richer and the machine reaches 2.07 min, 16 % less time than the best open tool, but it makes 1.87 g of ozone, 2.5 times as much. An open tool gains nothing from more gas.
+- **Waves.** The model has a smooth film. Waves would stir it and bring more ozone to the resist and to the surface. The last row doubles the effective diffusivity of ozone in the film at the same settings, as an example and not a measurement. On 300 mm both then strip more slowly, because the water runs out of ozone before the edge, and the machine takes 22 % less time than the open tool. On 200 mm both strip faster, and the machine takes 3 % less. Stage 2 of the rig tests measures how much ozone really escapes.
 
 ### Settings and film results
 
@@ -417,7 +446,7 @@ Per wafer, the machine clears 1 µm in 2.28 min instead of 8.08, with 59 % less 
 
 &#91;embedded content: model results · the change-by-change steps of machine.py · 1 µm on a 300 mm wafer\]
 
-The supply changes matter most because they more than double the ozone at the nozzle, from 45 to 101 mg/L. The lid gas saves the least time, but it is what makes the small exhaust and the oxygen loop possible.
+The supply changes matter most because they more than double the ozone at the nozzle, from 45 to 101 mg/L. The lid gas saves the least time, and the loops for heat and oxygen do not depend on it.
 
 ### Use per wafer, adding one change at a time
 
@@ -426,11 +455,12 @@ The supply changes matter most because they more than double the ozone at the no
 | Open process | 12.9 | 3.23 | 16.2 | 0.225 | 13.5 | 3.2 % |
 | + Supply: 300 g/Nm³, 10 °C, CO₂ to pH 4.5, short line | 6.15 | 1.08 | 3.60 | 0.183 | 6.00 | 9.7 % |
 | + Process: 30 °C, 1600 rpm, 2 L/min | 5.68 | 0.740 | 2.47 | 0.193 | 4.11 | 17.4 % |
-| + Lid with the off-gas | 5.31 | 0.684 | 2.28 | 0.179 | 3.80 | 17.6 % |
-| + Heat and oxygen recovery, 10 m³/h purge: **the machine** | 5.31 | 0.684 | 0.91 | 0.116 | 0.38 | 17.6 % |
+| + Heat and oxygen recovery: an open tool at the machine's settings | 5.68 | 0.740 | 0.99 | 0.125 | 4.11 | 17.4 % |
+| + Lid with the off-gas | 5.31 | 0.684 | 0.91 | 0.116 | 3.80 | 17.6 % |
+| + Exhaust set to 10 instead of 100 m³/h: **the machine** | 5.31 | 0.684 | 0.91 | 0.116 | 0.38 | 17.6 % |
 | + Chiller used as a heat pump (option) | 5.31 | 0.684 | 0.91 | 0.074 | 0.38 | 17.6 % |
 
-The exhaust only drops in the fifth row, because before that the chamber is still open. Megasonics, tried as a further option, raise the share reaching the resist to 22 % but slow the edge; see the improvements section.
+The exhaust falls to a tenth only in the sixth row, where the rate itself is changed; the model has no part in that. Megasonics, tried as a further option, raise the share reaching the resist to 22 % but slow the edge; see the improvements section.
 
 ### Where the ozone goes
 
@@ -448,7 +478,7 @@ Every number below follows from the time to clear t and a few assumptions. The w
 | Water | flow × t + 0.75 L of rinse | 2.0 × 2.28 + 0.75 = 5.31 L | 1.5 × 8.08 + 0.75 = 12.9 L |
 | Ozone made | gas concentration × gas flow × t | 0.30 g/min × 2.28 min = 0.684 g | 0.40 g/min × 8.08 min = 3.23 g |
 | Oxygen bought | gas flow × t × (1 − 0.6 recovered) | 1.0 × 2.28 × 0.4 = 0.91 NL | 2.0 × 8.08 = 16.2 NL, nothing recovered |
-| Exhaust | exhaust flow × t | 10 m³/h × 2.28 min = 0.38 m³ | 100 m³/h × 8.08 min = 13.5 m³ |
+| Exhaust | exhaust rate, an input × t | 10 m³/h × 2.28 min = 0.38 m³ | 100 m³/h × 8.08 min = 13.5 m³ |
 | Generator | ozone made × 12 Wh/g | 0.684 × 12 = 8.2 Wh | 3.23 × 12 = 38.8 Wh |
 | Heating | Qρc\_p × ΔT × t × (1 − 0.6 recovered from the drain) | 138.7 W/K × 20 K × 136.7 s × 0.4 = 42.2 Wh | 104.2 W/K × 5 K × 484.9 s = 70.2 Wh, no recovery |
 | Chilling | Qρc\_p × (20 °C − contactor) × t ÷ COP of 3 | 138.7 × 10 × 136.7 ÷ 3 = 17.6 Wh | None |
@@ -470,11 +500,11 @@ In the heating line, ΔT is the rise from the contactor to the process temperatu
 | Oxygen recovery | 0.6 | At least 60 % in commercial units for ozone plants (Linde OZORA) |
 | Chiller COP | 3 | Assumed |
 | Rinse | 0.75 L | 30 s at 1.5 L/min, the same for every option |
-| Exhaust | 100 m³/h open; 10 m³/h closed | Open chamber; enclosure purge plus the gap gas |
+| Exhaust | 100 m³/h open; 10 m³/h closed | Open chamber; enclosure purge plus the gap gas. Both assumed, not calculated |
 
 ### How the operating point was chosen
 
-The model computed every combination of six settings, 2 × 2 × 3 × 5 × 6 × 5 = 1800 in all:
+The model computed every combination of six settings, 2 × 2 × 3 × 5 × 6 × 5 = 1800 in all, once for the machine and once for the open tool, on 300 and on 200 mm wafers:
 
 - contactor 10 or 20 °C;
 - pH 4.5 or 5.6;
@@ -484,6 +514,8 @@ The model computed every combination of six settings, 2 × 2 × 3 × 5 × 6 × 5
 - spin 300, 500, 800, 1200 or 1600 rpm.
 
 It struck out every setting that broke a limit. The limits are a supersaturation above 2, an edge film thinner than 20 µm, a gap gas that loses more than 30 % of its ozone to the film, and a film inertia ratio above 0.5, where the film model stops holding. 1053 settings passed. The fastest of them clears in 2.07 min, at 35 °C with 3 NL/min of gas, but makes 1.87 g of ozone. Within 15 % of that fastest time, the rule takes the setting that makes the least ozone, then the one that uses the least water: 2.28 min with 0.684 g.
+
+The open tool goes through the same steps. On 300 mm the same 1053 settings pass, and the rule takes 25 °C instead of 30 °C: 2.46 min with 0.738 g. On 200 mm 1128 settings pass for both, and both land on 35 °C at pH 5.6, right at the bubble limit.
 
 ## Improvements and next ideas
 
@@ -553,7 +585,7 @@ The biggest open question is how fast ozone decays at 100 mg/L; the biggest engi
 
 ## Money: prototype cost and savings
 
-Where ozone water can replace SPM, the machine saves about €2 to €9 per wafer, or €0.8 to 3.3 million a year at 1000 wafers a day. Against an open ozone-water process it saves only cents per wafer; there the value is 3.5 times the output per chamber. A lean test rig costs about €50 to 75k. All cost figures are estimates from list prices and assumed chemical prices, not quotes.
+Where ozone water can replace SPM, the machine saves about €2 to €9 per wafer, or €0.8 to 3.3 million a year at 1000 wafers a day. Almost all of that comes from replacing the acid, which an open ozone tool does as well. Against such a tool on equal terms the lid saves less than a cent per wafer and about 8 % of strip time on 300 mm, and nothing on 200 mm. A lean test rig costs about €50 to 75k. All cost figures are estimates from list prices and assumed chemical prices, not quotes.
 
 ### What a prototype costs
 
@@ -582,21 +614,24 @@ Single-wafer SPM uses about 2.4 L of sulfuric acid and 0.45 L of hydrogen peroxi
 
 The machine's own running cost is a few cents: 0.116 kWh at 17.2 ct/kWh is €0.02 ([BDEW, 2026 new contracts for small and medium industry](https://www.bdew.de/media/documents/BDEW_Strompreisanalyse_082026.pdf)), and 5.3 L of ultrapure water at €3 to 10 per m³ is €0.02 to 0.05. So the saving is about €2 to €9 per wafer. At 1000 wafers a day, 365 000 a year, that is €0.8 to 3.3 million a year. The estimate leaves out the energy to heat SPM and its exhaust, so it is on the low side, and quotes would narrow the range.
 
-### Savings against an open ozone-water process
+### Savings against an open ozone-water tool
+
+Both on equal terms, for a 300 mm wafer:
 
 | Item | Saved per wafer | Value per wafer |
 | --- | --- | --- |
-| Electricity | 0.225 − 0.116 = 0.109 kWh | €0.019 |
-| Ultrapure water | 12.9 − 5.3 = 7.6 L | €0.02 to 0.08 |
-| Oxygen, exhaust air | 15.3 NL; 13.1 m³ | Small; not priced |
-| Total |  | About €0.04 to 0.10 |
+| Ultrapure water | 5.67 − 5.31 = 0.36 L | €0.001 to 0.004 |
+| Electricity | 0.113 − 0.116 = −0.003 kWh | −€0.0005 |
+| Oxygen | 0.98 − 0.91 = 0.07 NL | Not priced |
+| Exhaust air | 4.10 − 0.38 = 3.7 m³, if the assumed rates hold | Not priced |
+| Total |  | Less than €0.01 |
 
-The real value is output. One chamber clears 1 µm in 2.28 min instead of 8.08, so it does about 3.5 times the strip work, which means fewer chambers for the same output. A well-tuned commercial ozone tool will be faster than the open baseline used here, so this gain must be measured against a real tool before anyone quotes it.
+What is left is output: 2.28 instead of 2.46 min is about 8 % more strip work per chamber on 300 mm, before loading, rinsing and drying are counted, and none on 200 mm. The large step, from 8.08 to 2.46 min, comes from the supply and the settings, and any ozone tool can take it.
 
 ### Why the savings matter to a fab
 
 - **Chemicals and waste** are recurring costs on every wafer, and acid waste has to be neutralised and hauled away.
-- **Exhaust air** is conditioned, so 97 % less of it saves energy in the building as well.
+- **Exhaust air** is conditioned, so a closed chamber that really runs at 10 instead of 100 m³/h saves energy in the building as well. That rate is an assumption, and a prototype has to show it.
 - **Water** that returns to the ultrapure-water plant lowers both the water bill and the plant's load.
 - **Sustainability targets**: less acid, solvent and energy per wafer is what tools such as SUSS's GreenTec line are sold on.
 

@@ -1,6 +1,6 @@
 """A closed-loop machine for ozonated-water resist strip: its design point, found with the model,
-and its use of water, ozone, oxygen, energy and exhaust per wafer, against the open test-rig
-process and against single-wafer SPM.
+and its use of water, ozone, oxygen, energy and exhaust per wafer, against an open tool on equal
+terms, against the open test rig at its default settings and against single-wafer SPM.
 
     python3 machine.py      -> machine.json (tables on the page) and machine_space.svg (Figure 14)
 
@@ -14,12 +14,21 @@ The machine differs from the test rig in four ways that the model can describe:
 4. Heat is recovered from the drain, and the oxygen behind the destruct unit is dried and fed
    back to the generator.
 
-The footprint per wafer counts the strip step only (300 mm wafer, 1 um of resist, until the
-slowest point is clear), plus a rinse that is the same for every option. Assumptions that do not
-come from the model are listed in ASSUMPTIONS with their sources.
+Points 3 and 4 need no cover, so the open tool gets them too: the same generator, contactor and
+line, the same recovery units, and its operating point from the same search, with the same
+settings, limits and rule. What then differs is the gas over the film, which is points 1 and 2,
+and the exhaust rate. The exhaust rate is an input (100 m3/h open, 10 m3/h closed); the model
+does not calculate how much air a chamber needs.
+
+The footprint per wafer counts the strip step only (1 um of resist on a 300 or a 200 mm wafer,
+until the slowest point is clear), plus a rinse that is the same for every option. Assumptions
+that do not come from the model are listed in ASSUMPTIONS with their sources.
 """
+import itertools
 import json
 import math
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 from dio3 import properties as P, film as F
@@ -40,14 +49,25 @@ ASSUMPTIONS = {
                              'commercial units for ozone plants (Linde OZORA)'),
     'chiller_COP': (3.0, 'assumed'),
     'rinse_L': (0.75, 'rinse with ozone-free water, 30 s at 1.5 L/min, the same for every option'),
-    'rig_exhaust_m3h': (100.0, 'open chamber of the test rig'),
-    'machine_exhaust_m3h': (10.0, 'enclosure purge of the closed module, plus the cover gas'),
+    'open_exhaust_m3h': (100.0, 'open chamber, on the test rig and on the open tool; set, not calculated'),
+    'machine_exhaust_m3h': (10.0, 'enclosure purge of the closed module, plus the cover gas; set, not calculated'),
     'spm_per_wafer_L': ((0.45, 2.4), 'single-wafer SPM: about 0.45 L of H2O2 and 2.4 L of H2SO4 per wafer, from the savings '
                                      'ACM Research reports for 2000 wafers a day (852 L/day of H2O2 is 94 %, 1608 L/day of '
                                      'H2SO4 is 33 %); SPM 4:1 at 120 C'),
 }
 A = {k: v[0] for k, v in ASSUMPTIONS.items()}
 CP = 4180.0          # J/(kg K)
+WAFERS = (0.300, 0.200)                  # m
+
+# The settings of the search, the same for the open tool and for the machine (K, NL/min, L/min)
+GRID = {
+    'T_contactor': (293.15, 283.15),
+    'pH': (4.5, 5.6),
+    'gas_flow': (1.0, 2.0, 3.0),
+    'q': (0.5, 0.8, 1.0, 1.5, 2.0),
+    'T': (298.15, 303.15, 308.15, 313.15, 318.15, 323.15),
+    'rpm': (300.0, 500.0, 800.0, 1200.0, 1600.0),
+}
 
 
 def offgas_mole_fraction(s: Supply, Q, T_process, pH):
@@ -58,8 +78,11 @@ def offgas_mole_fraction(s: Supply, Q, T_process, pH):
     return max(n_gen - n_dis, 0.0) / max(f_gas - n_dis, 1e-30), f_gas - n_dis
 
 
-def footprint(p: Process, r, closed, heat_pump=False):
+def footprint(p: Process, r, recovery, heat_pump=False):
     """Use of water, ozone, oxygen, energy and exhaust air per wafer for the strip step.
+
+    recovery: with the heat exchanger at the drain and the oxygen loop, which need no cover.
+    The exhaust air is the rate set in the process (an input) times the time to clear.
 
     The water is heated from the inlet to the contactor (if the contactor is warmer) and from the
     contactor to the process temperature; a chilled contactor means chilling first and heating
@@ -71,10 +94,10 @@ def footprint(p: Process, r, closed, heat_pump=False):
     q = p.flow_lpm / 60e3                                           # m3/s
     water = p.flow_lpm * t / 60.0 + A['rinse_L']                    # L
     o3_g = s['ozone_from_generator'] * P.M_O3 * 1e3 * t             # g made while dispensing
-    o2_NL = p.supply.gas_flow_Nlpm * t / 60.0 * (1 - (A['oxygen_recovery'] if closed else 0.0))
+    o2_NL = p.supply.gas_flow_Nlpm * t / 60.0 * (1 - (A['oxygen_recovery'] if recovery else 0.0))
     T_in, Tc = A['upw_inlet_C'] + 273.15, p.supply.T_contactor
     dT_heat = max(p.T - Tc, 0.0) + max(Tc - T_in, 0.0)
-    heat_J = q * rho * CP * dT_heat * t * (1 - (A['heat_recovery'] if closed else 0.0))
+    heat_J = q * rho * CP * dT_heat * t * (1 - (A['heat_recovery'] if recovery else 0.0))
     chill_J = q * rho * CP * max(T_in - Tc, 0.0) * t               # heat taken out of the water
     chill_kWh = chill_J / A['chiller_COP'] / 3.6e6
     if heat_pump:
@@ -82,7 +105,7 @@ def footprint(p: Process, r, closed, heat_pump=False):
     heat_kWh = heat_J / 3.6e6
     gen_kWh = o3_g * A['generator_Wh_per_g'] / 1000.0
     upw_kWh = water * A['upw_Wh_per_L'] / 1000.0
-    exhaust_m3 = (A['machine_exhaust_m3h'] if closed else A['rig_exhaust_m3h']) * t / 3600.0
+    exhaust_m3 = p.exhaust_m3h * t / 3600.0
     used = r['budget']['resist'] * t                                # mol of ozone into the resist
     return {
         'time_to_clear_min': t / 60.0, 'strip_mean_nm_min': r['strip_mean'] * 6e10, 'nonuniformity': r['nonuniformity'],
@@ -95,17 +118,24 @@ def footprint(p: Process, r, closed, heat_pump=False):
 
 
 def rig():
-    p = Process()
+    p = Process(exhaust_m3h=A['open_exhaust_m3h'])
     r = simulate(p, profile_radii=())
     return p, r
 
 
-def machine_case(T, rpm, q, gas_flow, pH, T_contactor=293.15, gas=300.0, n_layers=32, n_steps=200):
-    sup = Supply(gas_g_per_Nm3=gas, pressure=P.P_ATM, T_contactor=T_contactor, approach=0.9,
-                 line_length=1.0, line_diameter=4e-3, gas_flow_Nlpm=gas_flow)
-    y_off, f_off = offgas_mole_fraction(sup, q / 60e3, T, pH)
-    p = Process(T=T, pH=pH, flow_lpm=q, rpm=rpm, ambient=str(y_off * 1e6), supply=sup,
-                exhaust_m3h=A['machine_exhaust_m3h'], n_layers=n_layers, n_steps=n_steps)
+def tool_supply(T_contactor, gas_flow, gas=300.0):
+    """The supply of the machine and of the open tool: strong gas, a membrane contactor, a short line."""
+    return Supply(gas_g_per_Nm3=gas, pressure=P.P_ATM, T_contactor=T_contactor, approach=0.9,
+                  line_length=1.0, line_diameter=4e-3, gas_flow_Nlpm=gas_flow)
+
+
+def tool_case(cover, T, rpm, q, gas_flow, pH, T_contactor=293.15, gas=300.0, diameter=0.300, n_layers=32, n_steps=200):
+    """One setting of the closed machine (cover=True) or of the open tool (cover=False). Only the gas
+    over the film and the exhaust rate depend on the cover."""
+    sup = tool_supply(T_contactor, gas_flow, gas)
+    y_off, f_off = offgas_mole_fraction(sup, q / 60e3, T, pH) if cover else (0.0, 0.0)
+    p = Process(T=T, pH=pH, flow_lpm=q, rpm=rpm, diameter=diameter, ambient=str(y_off * 1e6) if cover else 'air', supply=sup,
+                exhaust_m3h=A['machine_exhaust_m3h' if cover else 'open_exhaust_m3h'], n_layers=n_layers, n_steps=n_steps)
     r = simulate(p, profile_radii=())
     absorbed = max(r['budget']['gas_exchange'], 0.0)
     depletion = absorbed / max(y_off * f_off, 1e-30)
@@ -119,21 +149,22 @@ def feasible(info, r):
             and info['inertia_mid'] <= 0.5)
 
 
-def search():
+def settings(grid=GRID):
+    """Every combination of the grid, in one fixed order."""
+    return [dict(zip(grid, values)) for values in itertools.product(*grid.values())]
+
+
+def search(cover, diameter=0.300, grid=GRID):
+    """Try every setting of the grid. The open tool and the machine both go through this function."""
     space = []
-    for T_c in (293.15, 283.15):
-        for pH in (4.5, 5.6):
-            for gas_flow in (1.0, 2.0, 3.0):
-                for q in (0.5, 0.8, 1.0, 1.5, 2.0):
-                    for T in (298.15, 303.15, 308.15, 313.15, 318.15, 323.15):
-                        for rpm in (300.0, 500.0, 800.0, 1200.0, 1600.0):
-                            p, r, info = machine_case(T, rpm, q, gas_flow, pH, T_c)
-                            fp = footprint(p, r, closed=True)
-                            space.append({'T_C': T - 273.15, 'rpm': rpm, 'flow_lpm': q, 'gas_flow_Nlpm': gas_flow, 'pH': pH,
-                                          'T_contactor_C': T_c - 273.15, 'feasible': feasible(info, r), **info,
-                                          'time_to_clear_min': fp['time_to_clear_min'], 'water_L': fp['water_L'],
-                                          'ozone_g': fp['ozone_g'], 'energy_total_kWh': fp['energy_total_kWh'],
-                                          'supersaturation': fp['supersaturation']})
+    for s in settings(grid):
+        p, r, info = tool_case(cover, diameter=diameter, **s)
+        fp = footprint(p, r, recovery=True)
+        space.append({'T_C': s['T'] - 273.15, 'rpm': s['rpm'], 'flow_lpm': s['q'], 'gas_flow_Nlpm': s['gas_flow'], 'pH': s['pH'],
+                      'T_contactor_C': s['T_contactor'] - 273.15, 'feasible': feasible(info, r), **info,
+                      'time_to_clear_min': fp['time_to_clear_min'], 'water_L': fp['water_L'],
+                      'ozone_g': fp['ozone_g'], 'energy_total_kWh': fp['energy_total_kWh'],
+                      'supersaturation': fp['supersaturation']})
     return space
 
 
@@ -156,30 +187,48 @@ def pareto(space):
     return front
 
 
-def contributions(best):
-    """From the rig to the machine one change at a time, to show where the gain comes from."""
-    T, rpm, q, gf, pH, Tc = (best['T_C'] + 273.15, best['rpm'], best['flow_lpm'], best['gas_flow_Nlpm'], best['pH'],
-                             best['T_contactor_C'] + 273.15)
-    sup = Supply(gas_g_per_Nm3=300.0, pressure=P.P_ATM, T_contactor=Tc, approach=0.9, line_length=1.0,
-                 line_diameter=4e-3, gas_flow_Nlpm=gf)
-    out = []
-    p = Process()
-    out.append(('Test rig, default settings', p, False))
-    out.append(('Supply: 300 g/Nm³, contactor at %.0f °C, CO₂ to pH %.1f, short line' % (Tc - 273.15, pH),
-                Process(pH=pH, supply=sup), False))
-    out.append(('Process: %.0f °C, %.0f rpm, %.1f L/min' % (T - 273.15, rpm, q),
-                Process(T=T, pH=pH, flow_lpm=q, rpm=rpm, supply=sup), False))
-    y_off, _ = offgas_mole_fraction(sup, q / 60e3, T, pH)
-    covered = Process(T=T, pH=pH, flow_lpm=q, rpm=rpm, supply=sup, ambient=str(y_off * 1e6), exhaust_m3h=A['machine_exhaust_m3h'])
-    out.append(('Cover with the contactor off-gas', covered, False))
-    out.append(('Recovery of heat and oxygen, small exhaust', covered, True))
-    out.append(('Option: megasonics (mass transfer x 1.65, Dussault et al. 2014)',
-                Process(**{**covered.__dict__, 'enhancement': 1.65}), True))
-    out.append(('Option: the chiller as a heat pump for the heater', covered, 'heat pump'))
+def chosen_case(cover, best, diameter=0.300):
+    """The setting picked from a search again, on the finer grid of the film solver."""
+    return tool_case(cover, best['T_C'] + 273.15, best['rpm'], best['flow_lpm'], best['gas_flow_Nlpm'], best['pH'],
+                     best['T_contactor_C'] + 273.15, diameter=diameter, n_layers=48, n_steps=400)
+
+
+def record(p, r, info, space):
+    """What machine.json keeps of a chosen setting. The mixing case doubles the diffusivity of ozone in the
+    film, as waves that stir it could; the factor of 2 is an example, not a measurement."""
+    mixed = simulate(replace(p, enhancement=2.0), profile_radii=())
+    return {
+        'settings': {'T_C': p.T - 273.15, 'rpm': p.rpm, 'flow_lpm': p.flow_lpm, 'gas_g_per_Nm3': p.supply.gas_g_per_Nm3,
+                     'gas_flow_Nlpm': p.supply.gas_flow_Nlpm, 'pH': p.pH, 'T_contactor_C': p.supply.T_contactor - 273.15,
+                     'wafer_mm': p.diameter * 1000, 'exhaust_m3h': p.exhaust_m3h, 'cover_gas_ozone_vol_pct': info['y_off'] * 100,
+                     'cover_gas_depletion': info['depletion'], 'h_edge_um': info['h_edge_um']},
+        'footprint': footprint(p, r, recovery=True), 'budget_mol_s': r['budget'],
+        'time_to_clear_mixing_x2_min': mixed['time_to_clear'] / 60.0,
+        'searched': len(space), 'feasible': sum(s['feasible'] for s in space),
+    }
+
+
+def contributions(rig_p, machine):
+    """From the rig to the machine one change at a time, to show where the gain comes from. The recovery
+    units come before the cover, because an open tool can have them too."""
+    covered = replace(machine, exhaust_m3h=A['open_exhaust_m3h'])
+    uncovered = replace(covered, ambient='air')
+    out = [                                                          # label, process, recovery, heat pump
+        ('Test rig, default settings', rig_p, False, False),
+        ('Supply: 300 g/Nm³, contactor at %.0f °C, CO₂ to pH %.1f, short line' % (machine.supply.T_contactor - 273.15, machine.pH),
+         replace(rig_p, pH=machine.pH, supply=machine.supply), False, False),
+        ('Process: %.0f °C, %.0f rpm, %.1f L/min' % (machine.T - 273.15, machine.rpm, machine.flow_lpm), uncovered, False, False),
+        ('Recovery of heat and oxygen (needs no cover)', uncovered, True, False),
+        ('Cover with the contactor off-gas', covered, True, False),
+        ('Exhaust set to %.0f instead of %.0f m³/h (an input)' % (A['machine_exhaust_m3h'], A['open_exhaust_m3h']),
+         machine, True, False),
+        ('Option: megasonics (mass transfer x 1.65, Dussault et al. 2014)', replace(machine, enhancement=1.65), True, False),
+        ('Option: the chiller as a heat pump for the heater', machine, True, True),
+    ]
     rows = []
-    for label, proc, closed in out:
+    for label, proc, recovery, heat_pump in out:
         r = simulate(proc, profile_radii=())
-        fp = footprint(proc, r, closed=bool(closed), heat_pump=(closed == 'heat pump'))
+        fp = footprint(proc, r, recovery, heat_pump)
         rows.append({'step': label, 'time_to_clear_min': fp['time_to_clear_min'], 'water_L': fp['water_L'],
                      'ozone_g': fp['ozone_g'], 'oxygen_NL': fp['oxygen_NL'], 'energy_kWh': fp['energy_total_kWh'],
                      'exhaust_m3': fp['exhaust_m3'], 'ozone_used_fraction': fp['ozone_used_fraction'],
@@ -191,8 +240,8 @@ def ring_options(best):
     """A second dispense ring for the slow edge: time to clear and water for a few rings."""
     rows = []
     for r2, q2 in ((0.05, 0.5), (0.05, 1.0), (0.07, 1.0), (0.09, 1.0)):
-        p, _, _ = machine_case(best['T_C'] + 273.15, best['rpm'], best['flow_lpm'], best['gas_flow_Nlpm'], best['pH'],
-                               best['T_contactor_C'] + 273.15)
+        p, _, _ = tool_case(True, best['T_C'] + 273.15, best['rpm'], best['flow_lpm'], best['gas_flow_Nlpm'], best['pH'],
+                            best['T_contactor_C'] + 273.15)
         sup = p.supply
         y_off, _ = offgas_mole_fraction(sup, (best['flow_lpm'] + q2) / 60e3, p.T, p.pH)
         pr = Process(**{**p.__dict__, 'ring_radius': r2, 'ring_flow_lpm': q2, 'ambient': str(y_off * 1e6)})
@@ -203,8 +252,9 @@ def ring_options(best):
     return rows
 
 
-def figure(space, rig_fp, chosen, path):
-    """Figure 14: every setting searched, time to clear against water per wafer."""
+def figure(space, rig_fp, open_fp, chosen, path):
+    """Figure 14: every setting searched for the machine, time to clear against water per wafer, with the
+    rig and the open tool that went through the same search."""
     W, H = 640, 430
     X0, X1, Y0, Y1 = 70, 610, 20, 360
     ts = [s['time_to_clear_min'] for s in space] + [rig_fp['time_to_clear_min']]
@@ -252,9 +302,12 @@ def figure(space, rig_fp, chosen, path):
             end = max(g, key=lambda s: s['time_to_clear_min'])
             x = min(xs(end['time_to_clear_min']) + 6, X1 - 50)
             o.append(f'<text x="{x:.1f}" y="{ys(end["water_L"]) + 4:.1f}" font-size="11">{q:g} L/min</text>')
+    ox, oy = xs(open_fp['time_to_clear_min']), ys(open_fp['water_L'])
+    o.append(f'<circle cx="{ox:.1f}" cy="{oy:.1f}" r="5" fill="#ffffff" stroke="#cc0000" stroke-width="1.8"/>')
+    o.append(f'<text x="{ox - 10:.1f}" y="{oy - 6:.1f}" font-size="12" text-anchor="end" fill="#cc0000">open tool, same search</text>')
     cx, cy = xs(chosen['time_to_clear_min']), ys(chosen['water_L'])
     o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="6" fill="#cc0000"/>')
-    o.append(f'<text x="{cx - 10:.1f}" y="{cy - 8:.1f}" font-size="12" text-anchor="end" fill="#cc0000">chosen point</text>')
+    o.append(f'<text x="{cx - 10:.1f}" y="{cy + 7:.1f}" font-size="12" text-anchor="end" fill="#cc0000">machine</text>')
     rx, ry = xs(rig_fp['time_to_clear_min']), ys(rig_fp['water_L'])
     o.append(f'<rect x="{rx - 5:.1f}" y="{ry - 5:.1f}" width="10" height="10" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>')
     o.append(f'<text x="{rx - 10:.1f}" y="{ry + 4:.1f}" font-size="12" text-anchor="end">test rig, default settings</text>')
@@ -267,53 +320,50 @@ def figure(space, rig_fp, chosen, path):
 
 def main():
     p0, r0 = rig()
-    rig_fp = footprint(p0, r0, closed=False)
-    space = search()
-    best = pick(space)
-    p1, r1, info = machine_case(best['T_C'] + 273.15, best['rpm'], best['flow_lpm'], best['gas_flow_Nlpm'], best['pH'],
-                                best['T_contactor_C'] + 273.15, n_layers=48, n_steps=400)
-    machine_fp = footprint(p1, r1, closed=True)
-    bare = simulate(Process(**{**p1.__dict__, 'resist': Resist(k_wall_ref=0.0)}), profile_radii=())
+    rig_fp = footprint(p0, r0, recovery=False)
+    cases = [(cover, d) for d in WAFERS for cover in (True, False)]
+    with ProcessPoolExecutor() as pool:
+        spaces = dict(zip(cases, pool.map(search, *zip(*cases))))
+    best = {c: pick(spaces[c]) for c in cases}
+    points = {(cover, d): chosen_case(cover, best[cover, d], d) for cover, d in cases}
+    tools = {c: record(*points[c], spaces[c]) for c in cases}
+    space, (p1, r1, _) = spaces[True, 0.300], points[True, 0.300]
+    machine_fp, open_fp = tools[True, 0.300]['footprint'], tools[False, 0.300]['footprint']
+    bare = simulate(replace(p1, resist=Resist(k_wall_ref=0.0)), profile_radii=())
     q1 = p1.flow_lpm / 60e3
     endpoint = {'drain_with_resist_mg_L': P.mg_per_L(r1['budget']['edge'] / q1),
                 'drain_bare_mg_L': P.mg_per_L(bare['budget']['edge'] / q1),
                 'cover_gas_escape_with_resist_mol_s': -r1['budget']['gas_exchange'],
                 'cover_gas_escape_bare_mol_s': -bare['budget']['gas_exchange']}
-    # the same machine settings without the cover gas, to show what the cascade does
-    p2 = Process(**{**p1.__dict__, 'ambient': 'air', 'exhaust_m3h': A['rig_exhaust_m3h']})
-    r2 = simulate(p2, profile_radii=())
-    no_cover_fp = footprint(p2, r2, closed=False)
-    steps = contributions(best)
-    rings = ring_options(best)
+    steps = contributions(p0, p1)
+    rings = ring_options(best[True, 0.300])
     spm_h2o2, spm_h2so4 = A['spm_per_wafer_L']
     out = {
         'assumptions': {k: {'value': v[0], 'note': v[1]} for k, v in ASSUMPTIONS.items()},
         'rig': {'settings': {'T_C': 25.0, 'rpm': 500.0, 'flow_lpm': 1.5, 'gas_g_per_Nm3': 200.0, 'gas_flow_Nlpm': 2.0,
                              'ambient': 'air'}, 'footprint': rig_fp,
                 'budget_mol_s': r0['budget']},
-        'machine': {'settings': {'T_C': best['T_C'], 'rpm': best['rpm'], 'flow_lpm': best['flow_lpm'],
-                                 'gas_g_per_Nm3': 300.0, 'gas_flow_Nlpm': best['gas_flow_Nlpm'], 'pH': best['pH'],
-                                 'T_contactor_C': best['T_contactor_C'], 'cover_gas_ozone_vol_pct': info['y_off'] * 100,
-                                 'cover_gas_depletion': info['depletion'], 'h_edge_um': info['h_edge_um']},
-                    'footprint': machine_fp, 'budget_mol_s': r1['budget']},
-        'machine_without_cover_gas': {'footprint': no_cover_fp},
+        'open_tool': tools[False, 0.300],
+        'machine': tools[True, 0.300],
+        'wafer_200mm': {'open_tool': tools[False, 0.200], 'machine': tools[True, 0.200]},
         'steps': steps,
         'endpoint': endpoint,
         'rings': rings,
         'spm': {'H2O2_L': spm_h2o2, 'H2SO4_L': spm_h2so4, 'note': ASSUMPTIONS['spm_per_wafer_L'][1]},
-        'search': {'n': len(space), 'feasible': sum(s['feasible'] for s in space),
+        'search': {'grid': GRID, 'n': len(space), 'feasible': sum(s['feasible'] for s in space),
                    'pareto': [{k: s[k] for k in ('time_to_clear_min', 'water_L', 'T_C', 'rpm', 'flow_lpm', 'gas_flow_Nlpm', 'pH')}
                               for s in pareto(space)]},
     }
     (here / 'machine.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
-    figure(space, rig_fp, {'time_to_clear_min': machine_fp['time_to_clear_min'], 'water_L': machine_fp['water_L']},
-           here / 'machine_space.svg')
+    figure(space, rig_fp, open_fp, machine_fp, here / 'machine_space.svg')
     f = lambda d: {k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items() if k != 'energy_kWh'}
-    print('searched', len(space), 'settings,', out['search']['feasible'], 'feasible')
     print('rig     ', f(rig_fp))
-    print('machine ', out['machine']['settings'])
-    print('machine ', f(machine_fp))
-    print('no cover', f(no_cover_fp))
+    for (cover, d), t in tools.items():
+        name = f"{'machine' if cover else 'open tool'}, {d * 1000:.0f} mm"
+        print(f"{name}: searched {t['searched']} settings, {t['feasible']} feasible")
+        print('   ', f(t['settings']))
+        print('   ', f(t['footprint']))
+        print('    with twice the diffusivity in the film:', round(t['time_to_clear_mixing_x2_min'], 3), 'min')
     for row in rings:
         print('ring', {k: round(v, 3) for k, v in row.items()})
     for row in steps:

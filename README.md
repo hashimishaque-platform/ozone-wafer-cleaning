@@ -9,7 +9,7 @@ a thin film and diffuses through that film into the resist. Out of it come the s
 the wafer, the uniformity, the time to clear, and where every bit of the ozone ends up.
 
 Then I used the model for two designs: a test rig that could measure all of this, and a
-closed-loop machine that wastes much less of it.
+closed-loop machine with a lid over the wafer, compared with an open tool on equal terms.
 
 **Try it in the browser:** https://hashimishaque.com/ozone-wafer-cleaning/
 
@@ -48,26 +48,38 @@ drawings, and [three.js](https://threejs.org/) for the 3D simulation.
 
 ## The short version of the results
 
-The open process is ozone water on a spinning wafer under room air, as on the test rig. The
-closed-loop machine is my design. Both columns are for 1 µm of resist on a 300 mm wafer.
+What is a lid over the wafer worth? To find out, an open tool and my closed-loop machine get the
+same supply (300 g/Nm³ gas, water chilled to 10 °C, a short line), the same recovery of heat and
+oxygen, and the same search over 1800 settings with the same limits. The open tool has room air
+over the film; the machine has the off-gas of the contactor under a quartz lid. Each column is the
+best point of its own search, for 1 µm of resist.
 
-| Per wafer | Test rig, open | Closed-loop machine |
-|---|---|---|
-| Time to clear 1 µm of resist (min) | 8.1 | 2.3 |
-| Water (L) | 12.9 | 5.3 |
-| Ozone made (g) | 3.2 | 0.68 |
-| Oxygen bought (NL) | 16 | 0.9 |
-| Electricity (kWh) | 0.22 | 0.12 (0.074 with the chiller as a heat pump) |
-| Exhaust air (m³) | 13.5 | 0.38 |
-| Share of the ozone made that reaches the resist | 3 % | 18 % |
+| Per wafer | Open tool, 300 mm | Machine, 300 mm | Open tool, 200 mm | Machine, 200 mm |
+|---|---|---|---|---|
+| Time to clear 1 µm of resist (min) | 2.46 | 2.28 | 1.47 | 1.47 |
+| Water (L) | 5.7 | 5.3 | 3.7 | 3.7 |
+| Ozone made (g) | 0.74 | 0.68 | 0.44 | 0.44 |
+| Oxygen bought (NL) | 0.98 | 0.91 | 0.59 | 0.59 |
+| Electricity (kWh) | 0.113 | 0.116 | 0.084 | 0.084 |
+| Exhaust air (m³) | 4.1 | 0.38 | 2.5 | 0.24 |
+| Exhaust rate, set by hand (m³/h) | 100 | 10 | 100 | 10 |
+
+- **The lid makes the strip about 8 % faster on a 300 mm wafer and gains nothing on 200 mm.**
+  Without a lid, ozone escapes from the top of the film. The resist only feels that loss beyond
+  about 100 mm from the centre, and a 200 mm wafer ends there.
+- **The exhaust difference is an input, not a result.** I set 100 m³/h for an open chamber and
+  10 m³/h for a closed one. The model does not calculate how much air a chamber needs.
+- **Most of the gain needs no lid.** The test rig at its default settings takes 8.1 min, 12.9 L of
+  water and 3.2 g of ozone, and only about 3 % of that ozone reaches the resist. Better supply and
+  settings bring any open tool to 2.46 min. Next to that rig the machine looks 3.5 times faster, but
+  that compares a tuned design with an untuned one.
+- **The 8 % is for a smooth film.** Real films have waves that stir them. If that doubled the
+  effective diffusivity of ozone in the film, to take an example, the machine would need 22 % less
+  time than the open tool on 300 mm and 3 % less on 200 mm. Stage 2 of the test plan would show how
+  much a real film mixes.
 
 These come from the model and the assumptions in `machine.py`. For scale: single-wafer SPM uses
 about 0.45 L of H₂O₂ and 2.4 L of H₂SO₄ per wafer (ACM Research).
-
-The surprise for me was the first column. In an open process almost all of the ozone is lost
-before it does anything: it never dissolves, it decays in the line, or it leaves the film for the
-room air. Only about 3 % reaches the resist. The machine is my attempt to close those leaks one
-by one.
 
 ## The model
 
@@ -144,7 +156,8 @@ A bench that measures every number the model uses or predicts.
 
 ## The closed-loop machine
 
-Four loops, each closing one loss of the open rig:
+Four loops, each closing one loss of the open rig. Only the first one needs the lid; the other
+three fit on an open tool as well, so the comparison above gives heat and oxygen recovery to both:
 
 1. **Ozone.** The off-gas of the contactor is fed under a quartz cover 3 mm above the wafer, so
    the film sits under ozone-rich gas instead of room air.
@@ -158,7 +171,8 @@ the line to the nozzle is kept short.
 
 I did not pick the operating point by hand. The model searches 1800 settings under limits for
 bubbles, film thickness and cover gas, and lands on 30 °C, 1600 rpm, 2 L/min and generator gas
-of 300 g/Nm³ at 1 NL/min.
+of 300 g/Nm³ at 1 NL/min. The same search puts the open tool at 25 °C, with the same spin, flow and
+gas.
 
 The page has the rest: a CAD model of the process module with a STEP file, a cut-away, Section
 B-B with a detail of the rim, a parts list, the risks and how the rig would test them, the prior
@@ -192,7 +206,7 @@ only for the tests.
 python3 -m dio3                                         # the default room-temperature process
 python3 -m dio3 --t 70 --rpm 1200 --flow 0.5 --ambient "process gas"
 python3 -m dio3 --help
-python3 -m pytest -q                                    # 20 checks
+python3 -m pytest -q                                    # 28 checks
 python3 examples/process_window.py                      # process_window.png
 ```
 
@@ -218,7 +232,7 @@ python3 make_data.py          # checks.json, mechanism.json
 python3 validation.py         # validation.json, validation.svg (Figure 7)
 python3 rig.py                # rig.svg (Figure 8)
 python3 machine_pid.py        # machine_pid.svg (Figure 13)
-python3 machine.py            # machine.json, machine_space.svg (Figure 14); takes about 1.5 min
+python3 machine.py            # machine.json, machine_space.svg (Figure 14); takes about 2 min
 python3 build.py              # index.html
 ```
 
@@ -252,9 +266,10 @@ python3 cad/module_section.py # Figure 16, Section B-B through the process modul
 | Strip rate at 10, 25 and 60 °C with the same 30 ppm (nm/min) | rises with temperature | 76, 102, 159 |
 | Strip rate at 60 ppm divided by that at 30 ppm | about 2 (transport-limited) | 2.000 |
 
-The tests also check that a second ring of nozzles conserves ozone and that a bare wafer takes no
-ozone. Water density and viscosity are checked against the CRC Handbook, the ozone diffusivity
-against the Stokes-Einstein relation, and the browser version against the Python package
+The tests also check that a second ring of nozzles conserves ozone, that a bare wafer takes no
+ozone, and that the open tool and the machine go through the same search. Water density and
+viscosity are checked against the CRC Handbook, the ozone diffusivity against the Stokes-Einstein
+relation, and the browser version against the Python package
 (`python3 -m tests.golden && node crosscheck.js`; they agree to about 10⁻¹⁵).
 
 ## Calibration
@@ -277,14 +292,14 @@ the Resist box on the page fit the yield to them.
 | File | Contents |
 |---|---|
 | `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py`, `process.py`, `calibration.py`, and the command line in `__main__.py` |
-| `tests/` | The checks (`test_model.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
+| `tests/` | The checks (`test_model.py`, `test_machine.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
 | `examples/process_window.py` | The process window with Matplotlib |
 | `model.js` | The browser version of the model |
 | `template.html` | The page around it: text, figures and form |
 | `make_data.py` | Writes `checks.json` and `mechanism.json`, which the page shows |
 | `validation.py` | The validation against published measurements: writes `validation.json` (the inputs table) and `validation.svg` (Figure 7) |
 | `rig.py`, `rig.svg` | Draws Figure 8, the piping and instruments of the test rig |
-| `machine.py` | The closed-loop machine: the search for the operating point, the use per wafer, the steps and the options; writes `machine.json` and `machine_space.svg` (Figure 14) |
+| `machine.py` | The closed-loop machine and the open tool: one search for both, the use per wafer on 300 and 200 mm, the steps and the options; writes `machine.json` and `machine_space.svg` (Figure 14) |
 | `machine_pid.py`, `machine_pid.svg` | Draws Figure 13, the piping and instruments of the machine |
 | `cad/` | The CAD model (CadQuery): `rig_cad.py` (the test rig; `rig.step`, `spin_module.step`, Figures 9 to 11), `drawings.py` (Figure 12), `module_cad.py` (the process module of the machine; `module.step`, Figure 15), `module_section.py` (Figure 16), and the drawings as SVG |
 | `build.py` | Puts the page together: `python3 build.py` writes `index.html` |
@@ -309,8 +324,8 @@ What the model does not do, so nobody has to find out the hard way:
 - The contactor efficiency is set by hand; bubble formation in supersaturated water is flagged
   but not modelled. UV-assisted ozone and peroxide chemistry is not included.
 - The closed-loop machine is a design. Its numbers come from the model and from the assumptions
-  listed with it; nothing of it has been built or tested. The second ring of nozzles is in the
-  Python package only.
+  listed with it; nothing of it has been built or tested. The exhaust rates are set by hand, not
+  calculated. The second ring of nozzles is in the Python package only.
 
 What I want to add next is in `ROADMAP.md`.
 
