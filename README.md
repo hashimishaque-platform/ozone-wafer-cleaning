@@ -59,6 +59,7 @@ best point of its own search, for 1 µm of resist.
 | Time to clear 1 µm of resist (min) | 2.46 | 2.28 | 1.47 | 1.47 |
 | Water (L) | 5.7 | 5.3 | 3.7 | 3.7 |
 | Ozone made (g) | 0.74 | 0.68 | 0.44 | 0.44 |
+| Ozone made that removes resist | 11.5 % | 12.4 % | 8.5 % | 8.6 % |
 | Oxygen bought (NL) | 0.98 | 0.91 | 0.59 | 0.59 |
 | Electricity (kWh) | 0.113 | 0.116 | 0.084 | 0.084 |
 | Exhaust air (m³) | 4.1 | 0.38 | 2.5 | 0.24 |
@@ -70,9 +71,19 @@ best point of its own search, for 1 µm of resist.
 - **The exhaust difference is an input, not a result.** I set 100 m³/h for an open chamber and
   10 m³/h for a closed one. The model does not calculate how much air a chamber needs.
 - **Most of the gain needs no lid.** The test rig at its default settings takes 8.1 min, 12.9 L of
-  water and 3.2 g of ozone, and only about 3 % of that ozone reaches the resist. Better supply and
+  water and 3.2 g of ozone, and only 2.6 % of that ozone removes resist. Better supply and
   settings bring any open tool to 2.46 min. Next to that rig the machine looks 3.5 times faster, but
   that compares a tuned design with an untuned one.
+- **Ozone counts only while there is resist to react with.** A point that is clear takes no more, so
+  the resist uses its own mass in ozone (85 mg on a 300 mm wafer) and not a gram more. In the
+  machine a third of the ozone made never dissolves, a quarter escapes from the film and 30 % leaves
+  with the drain.
+- **I quote one strip time, 2.28 min for the machine.** It is the thickness divided by the strip rate
+  at the slowest point, with resist still on the whole wafer. If the model follows the resist as it
+  clears, the last of it goes after 1.86 min, because the edge gets the ozone that the clear middle
+  no longer takes. I quote the longer time because nobody has measured that speed-up, and a recipe
+  that stops too early leaves resist at the edge. The choice also flatters the lid: at equal settings
+  it gains 8 % in the quoted time and 4 % when the clearing is followed.
 - **The 8 % is for a smooth film.** Real films have waves that stir them. If that doubled the
   effective diffusivity of ozone in the film, to take an example, the machine would need 22 % less
   time than the open tool on 300 mm and 3 % less on 200 mm. Stage 2 of the test plan would show how
@@ -106,7 +117,7 @@ about 0.45 L of H₂O₂ and 2.4 L of H₂SO₄ per wafer (ACM Research).
 
 **What you get out**
 - Strip-rate profile, mean, range and non-uniformity, and the time to clear the slowest point.
-- Ozone used per wafer and the share that reaches the resist; ozone released into the chamber
+- Ozone used per wafer and the share that removes resist; ozone released into the chamber
   and its concentration in the exhaust, next to the OSHA and NIOSH limits for workplace air.
 - The process window over temperature and spin speed, and the temperature at which the strip
   rate peaks when ozone is dissolved cold and heated on the way.
@@ -187,7 +198,8 @@ art, and what I think is new.
 Drawings only go so far, so I also built the cell where the wafer is stripped as a 3D model that
 runs in the browser. It plays one wafer cycle from loading to unloading, shows the film and the
 gas in the gap, and computes the strip live, stepped in time. It is not a flow simulation (CFD);
-the details, and how to run it, are in [`simulation/README.md`](simulation/README.md).
+the details, and how to run it, are in [`simulation/README.md`](simulation/README.md). It follows
+the clearing, so its strip ends sooner than the time quoted above.
 
 ![The process module with the front cut away, and the live readouts](simulation/overview.png)
 
@@ -206,7 +218,7 @@ only for the tests.
 python3 -m dio3                                         # the default room-temperature process
 python3 -m dio3 --t 70 --rpm 1200 --flow 0.5 --ambient "process gas"
 python3 -m dio3 --help
-python3 -m pytest -q                                    # 28 checks
+python3 -m pytest -q                                    # 36 checks
 python3 examples/process_window.py                      # process_window.png
 ```
 
@@ -215,7 +227,11 @@ from dio3 import Process, simulate
 
 r = simulate(Process(T=298.15, rpm=500, flow_lpm=1.5))
 print(r['strip_mean'] * 6e10, 'nm/min')     # m/s to nm/min
-print(r['budget'])                          # where the dissolved ozone goes, mol/s
+print(r['budget'])                          # where the dissolved ozone goes at the start, mol/s
+
+from dio3.strip import strip                # the same wafer, followed until it is clear
+s = strip(Process(T=298.15, rpm=500, flow_lpm=1.5))
+print(s['time_to_clear'] / 60, s['time_followed'] / 60, 'min')      # the quoted time, and the followed one
 
 # a second ring of nozzles at 50 mm with 1 L/min of the same ozone water
 r = simulate(Process(T=303.15, rpm=1600, flow_lpm=2.0, ring_radius=0.05, ring_flow_lpm=1.0))
@@ -232,7 +248,7 @@ python3 make_data.py          # checks.json, mechanism.json
 python3 validation.py         # validation.json, validation.svg (Figure 7)
 python3 rig.py                # rig.svg (Figure 8)
 python3 machine_pid.py        # machine_pid.svg (Figure 13)
-python3 machine.py            # machine.json, machine_space.svg (Figure 14); takes about 2 min
+python3 machine.py            # machine.json, machine_space.svg (Figure 14); takes 2 to 3 min
 python3 build.py              # index.html
 ```
 
@@ -266,8 +282,9 @@ python3 cad/module_section.py # Figure 16, Section B-B through the process modul
 | Strip rate at 10, 25 and 60 °C with the same 30 ppm (nm/min) | rises with temperature | 76, 102, 159 |
 | Strip rate at 60 ppm divided by that at 30 ppm | about 2 (transport-limited) | 2.000 |
 
-The tests also check that a second ring of nozzles conserves ozone, that a bare wafer takes no
-ozone, and that the open tool and the machine go through the same search. Water density and
+The tests also check that the ozone used over a strip is the resist removed divided by the yield,
+that a second ring of nozzles conserves ozone, that a bare wafer takes no ozone, and that the open
+tool and the machine go through the same search. Water density and
 viscosity are checked against the CRC Handbook, the ozone diffusivity against the Stokes-Einstein
 relation, and the browser version against the Python package
 (`python3 -m tests.golden && node crosscheck.js`; they agree to about 10⁻¹⁵).
@@ -291,8 +308,8 @@ the Resist box on the page fit the yield to them.
 
 | File | Contents |
 |---|---|
-| `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py`, `process.py`, `calibration.py`, and the command line in `__main__.py` |
-| `tests/` | The checks (`test_model.py`, `test_machine.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
+| `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py`, `process.py`, `strip.py` (the strip over time and its ozone balance), `calibration.py`, and the command line in `__main__.py` |
+| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
 | `examples/process_window.py` | The process window with Matplotlib |
 | `model.js` | The browser version of the model |
 | `template.html` | The page around it: text, figures and form |

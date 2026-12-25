@@ -83,21 +83,23 @@ wafer:
 
 | | Machine design point | Open tool, same supply and search | Open process, the rig at default settings |
 |---|---|---|---|
-| Time to clear, stepped in time (min) | 1.90 | 2.06 | 7.35 |
-| Time to clear, steady model (min) | 2.28 | 2.47 | 8.09 |
-| Share of the ozone made that reaches the resist | 15 % | 14 % | 3 % |
-| Ozone made per wafer (g) | 0.57 | 0.62 | 2.9 |
+| Time to clear, as quoted in the project (min) | 2.28 | 2.47 | 8.09 |
+| Last resist gone in this simulation (min) | 1.90 | 2.06 | 7.35 |
+| Ozone made until then (g) | 0.57 | 0.62 | 2.9 |
+| Share of it that removes resist | 15 % | 14 % | 2.9 % |
 
 The machine and the rig at default settings are not a fair pair: one is tuned, the other is not.
 The middle column is the fair one. It has the supply of the machine, room air over the film and
 25 °C water, where the search in `machine.py` puts an open tool. To see it on the page, pick the
 machine design point, set the gas over the film to nitrogen and the water to 25 °C. At the 30 °C of
-the machine the open tool takes 1.96 min stepped in time, so there the lid is worth only 3 %,
-against 8 % in the steady model.
+the machine the open tool takes 1.96 min in this simulation, so there the lid is worth only 3 to
+4 %, against 8 % in the quoted time.
 
-The steady model, used in the rest of the project, takes the strip rate of the full resist layer
-and the slowest point on the wafer; it is the more cautious of the two. The stepped simulation
-follows the clearing front, and is shown here beside it.
+The project quotes one strip time, the first row: the thickness over the strip rate of the slowest
+point, with resist on the whole wafer (the steady model). It is the more cautious of the two. The
+simulation follows the clearing front instead: ozone that the clear middle no longer takes flows on,
+so the edge is clear sooner and less ozone is made. On a finer grid `dio3/strip.py` gives 1.86, 2.02
+and 7.22 min for the same three cases.
 
 ## What it is not
 

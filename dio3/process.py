@@ -70,6 +70,7 @@ def simulate(p: Process, profile_radii=(0.02, 0.075, 0.14)):
     return {
         'input': p,
         'supply': sup,
+        'film_input': inp,
         'film': fr,
         'c_surface': c_surface,
         'nu': nu, 'D': D,

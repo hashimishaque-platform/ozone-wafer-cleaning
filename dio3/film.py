@@ -18,6 +18,9 @@ is consumed by the resist (diffusion-limited by default, or a first-order surfac
 at the free surface it is in equilibrium with the gas above the film (liquid-side control, as
 for any sparingly soluble gas). The equations are marched outward in r with an implicit Euler
 step and Newton iterations; the ozone balance closes to rounding error.
+
+The wall can also be given a limit at each radius, the most ozone it can take there. strip.py uses
+it to follow the resist as it clears: where the resist runs out, the ozone stays in the water.
 """
 import math
 from dataclasses import dataclass, field
@@ -121,7 +124,9 @@ def _inject(c, frac_faces, Q_old, Q_new, c_add):
     return out
 
 
-def solve(inp: FilmInput, profile_radii=()):
+def solve(inp: FilmInput, profile_radii=(), wall_limit=None):
+    """March the film outward. wall_limit: optional, the largest ozone flux the wall can take at each
+    station, mol/(m2 s); 0 where the resist is gone. Without it the wall takes all that arrives."""
     faces, zc = _layers(inp.n_layers)
     dz = np.diff(faces)
     F = faces ** 2 / 2.0 - faces ** 3 / 6.0
@@ -168,28 +173,36 @@ def solve(inp: FilmInput, profile_radii=()):
         gw, gs = fluxes(c, r, h)
         V = r * h * dz                                       # layer volume per radian per unit dr
         old = c.copy()
-        x = c.copy()
-        for _ in range(8):
-            rate = inp.k1 * x + inp.k2 * x * x
-            drate = inp.k1 + 2.0 * inp.k2 * x
-            lower, diag, upper = np.zeros(N), q / dr + V * drate, np.zeros(N)
-            res = q / dr * (x - old) + V * rate
-            diag[:-1] += g
-            diag[1:] += g
-            upper[:-1] = -g
-            lower[1:] = -g
-            res[:-1] -= g * (x[1:] - x[:-1])
-            res[1:] -= g * (x[:-1] - x[1:])
-            diag[0] += gw
-            res[0] += gw * x[0]
-            diag[-1] += gs
-            res[-1] -= gs * (cs - x[-1])
-            step = _thomas(lower, diag, upper, -res)
-            x = x + step
-            if np.max(np.abs(step)) <= 1e-12 * max(inp.c_in, 1e-30):
-                break
-        c = x
+
+        def implicit_step(gw, sink):
+            """Newton iterations; the wall takes gw * c[0], plus a given flux (sink)."""
+            x = old.copy()
+            for _ in range(8):
+                rate = inp.k1 * x + inp.k2 * x * x
+                drate = inp.k1 + 2.0 * inp.k2 * x
+                lower, diag, upper = np.zeros(N), q / dr + V * drate, np.zeros(N)
+                res = q / dr * (x - old) + V * rate
+                diag[:-1] += g
+                diag[1:] += g
+                upper[:-1] = -g
+                lower[1:] = -g
+                res[:-1] -= g * (x[1:] - x[:-1])
+                res[1:] -= g * (x[:-1] - x[1:])
+                diag[0] += gw
+                res[0] += gw * x[0] + sink
+                diag[-1] += gs
+                res[-1] -= gs * (cs - x[-1])
+                step = _thomas(lower, diag, upper, -res)
+                x = x + step
+                if np.max(np.abs(step)) <= 1e-12 * max(inp.c_in, 1e-30):
+                    break
+            return x
+
+        c = implicit_step(gw, 0.0)
         wall = gw * c[0]                                     # per radian, mol/(s m) of radius
+        if wall_limit is not None and wall > r * wall_limit[n]:
+            wall = r * wall_limit[n]                         # what is left of the resist here can use no more
+            c = implicit_step(0.0, wall)
         surf = gs * (cs - c[-1])
         dec = float(np.sum(V * (inp.k1 * c + inp.k2 * c * c)))
         tot_wall += 2.0 * math.pi * wall * dr

@@ -68,7 +68,7 @@
     "ultrapure water": 0.11586311668567234
    },
    "energy_total_kWh": 0.2248355930104827,
-   "ozone_used_fraction": 0.032404815115684674,
+   "ozone_used_fraction": 0.026236775124210254,
    "c_nozzle_mg_L": 44.85867903340975,
    "supersaturation": 0.9876000314027796
   },
@@ -79,6 +79,14 @@
    "decomposed": 6.6287106166373125e-09,
    "edge": 1.028606465993364e-05,
    "closure": -1.6940658945086007e-21
+  },
+  "time_followed_min": 7.218470859989312,
+  "ozone_fates": {
+   "not_dissolved": 0.8296678401919975,
+   "resist": 0.02628934572000816,
+   "gas": 0.061824090576744054,
+   "decayed": 0.002165649601276948,
+   "drain": 0.08005307390997314
   }
  },
  "open_tool": {
@@ -111,7 +119,7 @@
     "ultrapure water": 0.05105070105615281
    },
    "energy_total_kWh": 0.11309635536343593,
-   "ozone_used_fraction": 0.1620533548299537,
+   "ozone_used_fraction": 0.11488260857011004,
    "c_nozzle_mg_L": 100.79199948762177,
    "supersaturation": 1.4793448225108219
   },
@@ -125,7 +133,15 @@
   },
   "time_to_clear_mixing_x2_min": 3.184579507385733,
   "searched": 1800,
-  "feasible": 1053
+  "feasible": 1053,
+  "time_followed_min": 2.0211832897811606,
+  "ozone_fates": {
+   "not_dissolved": 0.32768654860702806,
+   "resist": 0.11511279871927113,
+   "gas": 0.29620262163760996,
+   "decayed": 0.0004175804456347906,
+   "drain": 0.2605804505904565
+  }
  },
  "machine": {
   "settings": {
@@ -157,7 +173,7 @@
     "ultrapure water": 0.047774330099984726
    },
    "energy_total_kWh": 0.11570141493163574,
-   "ozone_used_fraction": 0.17643258233426062,
+   "ozone_used_fraction": 0.12405760402209125,
    "c_nozzle_mg_L": 100.75670150849584,
    "supersaturation": 1.7265814459800715
   },
@@ -171,7 +187,26 @@
   },
   "time_to_clear_mixing_x2_min": 2.489866322621075,
   "searched": 1800,
-  "feasible": 1053
+  "feasible": 1053,
+  "time_followed_min": 1.8582582759143274,
+  "ozone_fates": {
+   "not_dissolved": 0.32768654860702795,
+   "resist": 0.12430617809896717,
+   "gas": 0.24755791798671212,
+   "decayed": 0.0006838138185632889,
+   "drain": 0.29976554148872886
+  }
+ },
+ "machine_without_cover": {
+  "time_to_clear_min": 2.466317135356157,
+  "time_followed_min": 1.9292365992184861,
+  "ozone_fates": {
+   "not_dissolved": 0.32768654860702795,
+   "resist": 0.11487163076506915,
+   "gas": 0.3154288138828013,
+   "decayed": 0.0006811396383089146,
+   "drain": 0.24133186710679233
+  }
  },
  "wafer_200mm": {
   "open_tool": {
@@ -204,7 +239,7 @@
      "ultrapure water": 0.03328134223499321
     },
     "energy_total_kWh": 0.083953511264146,
-    "ozone_used_fraction": 0.0993560741645786,
+    "ozone_used_fraction": 0.0852556455889096,
     "c_nozzle_mg_L": 100.35330588090027,
     "supersaturation": 1.9977059555273147
    },
@@ -218,7 +253,15 @@
    },
    "time_to_clear_mixing_x2_min": 1.1130155955102554,
    "searched": 1800,
-   "feasible": 1128
+   "feasible": 1128,
+   "time_followed_min": 1.3634161981871504,
+   "ozone_fates": {
+    "not_dissolved": 0.32768654860702806,
+    "resist": 0.08529898347467137,
+    "gas": 0.2012561158059941,
+    "decayed": 0.0035683840226315147,
+    "drain": 0.38218996808967537
+   }
   },
   "machine": {
    "settings": {
@@ -250,7 +293,7 @@
      "ultrapure water": 0.033204814670368156
     },
     "energy_total_kWh": 0.08373082382356278,
-    "ozone_used_fraction": 0.09938809508925871,
+    "ozone_used_fraction": 0.08550227014511048,
     "c_nozzle_mg_L": 100.35330588090027,
     "supersaturation": 1.9977059555273147
    },
@@ -264,7 +307,15 @@
    },
    "time_to_clear_mixing_x2_min": 1.0745509043463222,
    "searched": 1800,
-   "feasible": 1128
+   "feasible": 1128,
+   "time_followed_min": 1.3608311125983532,
+   "ozone_fates": {
+    "not_dissolved": 0.32768654860702806,
+    "resist": 0.08554573339719573,
+    "gas": 0.16477763667462786,
+    "decayed": 0.0035756077839574686,
+    "drain": 0.41841447353719124
+   }
   }
  },
  "steps": [
@@ -276,7 +327,7 @@
    "oxygen_NL": 16.16490617565516,
    "energy_kWh": 0.2248355930104827,
    "exhaust_m3": 13.4707551463793,
-   "ozone_used_fraction": 0.032404815115684674,
+   "ozone_used_fraction": 0.026236775124210254,
    "supersaturation": 0.9876000314027796,
    "c_nozzle_mg_L": 44.85867903340975
   },
@@ -288,7 +339,7 @@
    "oxygen_NL": 3.597334120161046,
    "energy_kWh": 0.1827898527061803,
    "exhaust_m3": 5.995556866935077,
-   "ozone_used_fraction": 0.09707214780885419,
+   "ozone_used_fraction": 0.07859801991659962,
    "supersaturation": 1.4790758426659838,
    "c_nozzle_mg_L": 100.77367312045533
   },
@@ -300,7 +351,7 @@
    "oxygen_NL": 2.466317135356157,
    "energy_kWh": 0.1930786098570005,
    "exhaust_m3": 4.110528558926928,
-   "ozone_used_fraction": 0.17413119666696397,
+   "ozone_used_fraction": 0.11464192287755029,
    "supersaturation": 1.7265814459800715,
    "c_nozzle_mg_L": 100.75670150849584
   },
@@ -312,7 +363,7 @@
    "oxygen_NL": 0.9865268541424629,
    "energy_kWh": 0.12464972770844235,
    "exhaust_m3": 4.110528558926928,
-   "ozone_used_fraction": 0.17413119666696397,
+   "ozone_used_fraction": 0.11464192287755029,
    "supersaturation": 1.7265814459800715,
    "c_nozzle_mg_L": 100.75670150849584
   },
@@ -324,7 +375,7 @@
    "oxygen_NL": 0.9116517799996606,
    "energy_kWh": 0.11570141493163574,
    "exhaust_m3": 3.7985490833319187,
-   "ozone_used_fraction": 0.17643258233426062,
+   "ozone_used_fraction": 0.12405760402209125,
    "supersaturation": 1.7265814459800715,
    "c_nozzle_mg_L": 100.75670150849584
   },
@@ -336,7 +387,7 @@
    "oxygen_NL": 0.9116517799996606,
    "energy_kWh": 0.11570141493163574,
    "exhaust_m3": 0.3798549083331919,
-   "ozone_used_fraction": 0.17643258233426062,
+   "ozone_used_fraction": 0.12405760402209125,
    "supersaturation": 1.7265814459800715,
    "c_nozzle_mg_L": 100.75670150849584
   },
@@ -348,7 +399,7 @@
    "oxygen_NL": 0.9450435256121381,
    "energy_kWh": 0.11969205917906761,
    "exhaust_m3": 0.3937681356717242,
-   "ozone_used_fraction": 0.22274293475299595,
+   "ozone_used_fraction": 0.11967420808049598,
    "supersaturation": 1.7265814459800715,
    "c_nozzle_mg_L": 100.75670150849584
   },
@@ -360,7 +411,7 @@
    "oxygen_NL": 0.9116517799996606,
    "energy_kWh": 0.07354455459399757,
    "exhaust_m3": 0.3798549083331919,
-   "ozone_used_fraction": 0.17643258233426062,
+   "ozone_used_fraction": 0.12405760402209125,
    "supersaturation": 1.7265814459800715,
    "c_nozzle_mg_L": 100.75670150849584
   }
@@ -375,30 +426,38 @@
   {
    "ring_radius_mm": 50.0,
    "ring_flow_lpm": 0.5,
-   "time_to_clear_min": 2.0598615173117194,
-   "water_L": 5.899653793279299,
-   "nonuniformity": 0.5214041182809561
+   "gas_flow_Nlpm": 1.25,
+   "time_to_clear_min": 2.0096849598211444,
+   "water_L": 5.7742123995528605,
+   "ozone_g": 0.7536318599329292,
+   "nonuniformity": 0.5145806734468567
   },
   {
    "ring_radius_mm": 50.0,
    "ring_flow_lpm": 1.0,
-   "time_to_clear_min": 1.9153023645298133,
-   "water_L": 6.49590709358944,
-   "nonuniformity": 0.4792686710931357
+   "gas_flow_Nlpm": 1.5,
+   "time_to_clear_min": 1.854542002485541,
+   "water_L": 6.313626007456623,
+   "ozone_g": 0.8345439011184936,
+   "nonuniformity": 0.467986314604073
   },
   {
    "ring_radius_mm": 70.0,
    "ring_flow_lpm": 1.0,
-   "time_to_clear_min": 1.9811309862360997,
-   "water_L": 6.6933929587083,
-   "nonuniformity": 0.4997514202831067
+   "gas_flow_Nlpm": 1.5,
+   "time_to_clear_min": 1.9036522946862295,
+   "water_L": 6.460956884058689,
+   "ozone_g": 0.8566435326088034,
+   "nonuniformity": 0.48460456509796257
   },
   {
    "ring_radius_mm": 90.0,
    "ring_flow_lpm": 1.0,
-   "time_to_clear_min": 2.0718134780301605,
-   "water_L": 6.965440434090482,
-   "nonuniformity": 0.5265573932355034
+   "gas_flow_Nlpm": 1.5,
+   "time_to_clear_min": 1.9668062128908044,
+   "water_L": 6.650418638672413,
+   "ozone_g": 0.8850627958008621,
+   "nonuniformity": 0.5054066787326797
   }
  ],
  "spm": {

@@ -683,7 +683,8 @@
     } else {
       rows.push(['Resist cleared', st.s.id === 'load' || st.s.id === 'close' || st.s.id === 'prime' ? 'not started' : '100 %']);
     }
-    rows.push(['Time to clear ' + settings.resist_um.toFixed(1) + ' µm', isFinite(sim.tClear) ? (sim.tClear / 60).toFixed(2) + ' min (' + (s.tStatic / 60).toFixed(2) + ' steady)' : 'does not clear', true]);
+    rows.push(['Time to clear ' + settings.resist_um.toFixed(1) + ' µm, as quoted', isFinite(sim.tClear) ? (s.tStatic / 60).toFixed(2) + ' min' : 'does not clear', true]);
+    if (isFinite(sim.tClear)) rows.push(['Last resist gone in this run', (sim.tClear / 60).toFixed(2) + ' min']);
     rows.push(['Wafer cycle', Math.floor(total / 60) + ' min ' + Math.round(total % 60) + ' s']);
     readEl.innerHTML = tilesHTML(rows);
   }
@@ -710,7 +711,7 @@
       ];
       bal.innerHTML = parts.map(([, v, c]) => '<div style="flex:' + Math.max(v, 0.002).toFixed(4) + ';background:' + c + '"></div>').join('');
       rowsB.innerHTML = rowsHTML(parts.map(([k, v]) => [k, (v * 100).toFixed(1) + ' %'])
-        .concat([['Ozone made per wafer', s.ozonePerWafer.toFixed(2) + ' g'], ['Generator', s.gen_g_min.toFixed(2) + ' g/min, ' + (s.y * 100).toFixed(1) + ' % ozone']]));
+        .concat([['Ozone made in this run', s.ozonePerWafer.toFixed(2) + ' g'], ['Generator', s.gen_g_min.toFixed(2) + ' g/min, ' + (s.y * 100).toFixed(1) + ' % ozone']]));
     } else { bal.innerHTML = ''; rowsB.innerHTML = ''; }
   }
   function chartCtx(cv) {
