@@ -32,11 +32,16 @@ def run(p, **changes):
     return simulate(replace(p, **changes), profile_radii=())
 
 
+def coupon_rate(resist, rpm, ozone_mg_L=25.0, T=298.15):
+    """Predicted strip rate of a small disc spinning in a bath of ozone water, nm/min (step 1 of the roadmap)."""
+    k_L = levich(rpm * 2 * math.pi / 60, P.ozone_diffusivity(T), P.kinematic_viscosity(T))
+    return resist.yield_m3_per_mol * two_steps(P.mol_per_m3(ozone_mg_L), k_L, resist.k_wall(T))[0] * 6e10
+
+
 def coupon_ratio(resist, T=298.15, fast=2000.0, slow=100.0):
-    """Strip rate of a small disc spinning in ozone water at 2000 rpm over that at 100 rpm."""
-    rate = lambda rpm: two_steps(1.0, levich(rpm * 2 * math.pi / 60, P.ozone_diffusivity(T), P.kinematic_viscosity(T)),
-                                 resist.k_wall(T))[0]
-    return rate(fast) / rate(slow)
+    """Strip rate of the coupon at 2000 rpm over that at 100 rpm. Above 4 the water sets the pace, below 2 the
+    reaction; in between both count."""
+    return coupon_rate(resist, fast, T=T) / coupon_rate(resist, slow, T=T)
 
 
 def case(resist):

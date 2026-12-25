@@ -281,7 +281,7 @@ The time to clear hardly moves, but the way to shorten it does. If the reaction 
 k_L = 0.620\, D^{2/3}\, \nu^{-1/6}\, \omega^{1/2}
 ```
 
-with D the diffusivity of ozone and ν the kinematic viscosity of water (both m²/s), and ω the angular speed (rad/s). The constant 0.620 follows from the flow over a spinning disc; a test solves that flow and finds it. From 100 to 2000 rpm k\_L grows √20 = 4.5 times. So an instant reaction strips 4.5 times faster, the slow example 3.0 times, and a very slow one no faster at all.
+with D the diffusivity of ozone and ν the kinematic viscosity of water (both m²/s), and ω the angular speed (rad/s). The constant 0.620 follows from the flow over a spinning disc; a test solves that flow and finds it. From 100 to 2000 rpm k\_L grows √20 = 4.5 times. So an instant reaction strips 4.5 times faster, the slow example 3.0 times, and a very slow one no faster at all. A ratio above 4 means that the water sets the pace, one below 2 that the reaction does, and in between both count. This is step 1 of the [roadmap](../ROADMAP.md).
 
 ### 12. What the model leaves out
 
@@ -353,13 +353,15 @@ This is where the model fails. The University of Tsukuba and Ibaraki Prefecture 
 
 ### Automated tests
 
-Fifty-four tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism and against a step-by-step integration, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, that the comparison with the wafer maps can be repeated from the values read, and that the open tool and the machine go through the same search.
+Fifty-nine tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism and against a step-by-step integration, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, that the comparison with the wafer maps can be repeated from the values read, and that the open tool and the machine go through the same search.
 
 ### What this means
 
 The model is good for comparing designs and for seeing which setting matters, not for forecasting minutes. It meets three published mean rates within a factor of 1.6, but on wafer maps it is too fast by 1.3 to 6.4 times, most of all near the edge, and the edge sets the time to clear. Its decay law errs the other way: at 100 mg/L it is faster than the quoted half-lives, but on a wafer that hardly counts, because the water stays for less than a second. So a real film with resist has to be measured before anything is built on these numbers.
 
 ## The test rig
+
+The rig is step 3 of the [roadmap](../ROADMAP.md). Before it come 27 small coupons for each resist, which show whether the water or the reaction sets the pace, and the branch they point to. Its strip runs use 200 mm wafers.
 
 Before any machine is built, a bench with one spin chamber measures every ozone stream of the process. Four test stages check the model's parts one by one, and the pass mark is the mean strip rate within about 20 %. A lean rig costs about €50 to 75k.
 
@@ -683,13 +685,16 @@ The biggest open question is why the model strips faster than the published wafe
 | Particles | Ozone water does not lift particles | A separate particle step: the lid lowered onto the liquid, with megasonics in hydrogen water |
 | Other people's patents | Some parts are patented, for example UV through a liquid film (SUSS) or a crust soak in ozone water (ACM) | A freedom-to-operate search by a patent attorney before anything is sold |
 
-### What the rig must answer first, in order
+### What has to be answered first, in order
 
-1. How fast ozone decays at 50 to 150 mg/L, at pH 4.5 and 30 °C.
-2. The yield for the resist that matters to the customer.
-3. How much more a real, wavy film transfers than the smooth film.
-4. The real bubble limit for supersaturated water at the nozzle.
-5. Whether a UV step breaks the crust of implanted resist.
+1. Whether the water or the reaction sets the pace: 27 coupons for each resist, before any rig.
+2. How ozone decays in the same water, at 5 to 90 mg/L. It decides about tanks and long lines, hardly about the wafer.
+3. Why the model strips faster than the published wafer maps: an open film with resist on a 200 mm wafer.
+4. The yield for the resist that matters to the customer.
+5. The real bubble limit at the nozzle, with oxygen and CO₂ counted as well as ozone.
+6. Whether a UV step breaks the crust of implanted resist.
+
+The full order, with a pass mark for each step and rules for when to stop, is in the [roadmap](../ROADMAP.md).
 
 ## Money: prototype cost and savings
 

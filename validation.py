@@ -292,7 +292,7 @@ def inputs(sol, hl, mech, maps):
          'result': f"checked by its authors at 7.7 and 11 mg/L, used here at about 100. Agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives {acm['model_pH7']:.1f} min against about 15 min. "
                    f"With CO₂ to pH 4.5 the model gives {acm['model_pH4_5']:.0f} min. The model's half-life falls "
                    f"{hl['temperature_ratio_15_35']['model']:.1f} times from 15 to 35 °C, the quoted values "
-                   f"{hl['temperature_ratio_15_35']['quoted']:.1f} times. Open question; stage 1 of the test plan measures it."},
+                   f"{hl['temperature_ratio_15_35']['quoted']:.1f} times. Open question; it gets measured beside the coupon test."},
         {'item': 'Radical mechanism', 'value': '26 reactions', 'source': 'Lesko (2004), two from Buxton et al. (1988)',
          'checked': 'Staehelin and Hoigné (1982), Bühler et al. (1984), Buxton et al. (1988)',
          'result': f"all within the published ranges except OH + HO₂ ({mech['k_oh_ho2']:.1e}; Buxton 6.6 × 10⁹, no effect on the "
