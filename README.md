@@ -103,7 +103,8 @@ about 0.45 L of H₂O₂ and 2.4 L of H₂SO₄ per wafer (ACM Research).
   (Burkholder et al. 2019, listed by Sander 2023).
 - Self-decomposition: −d[O₃]/dt = k₁[O₃] + k₂[O₃]². The slow first-order decay in acid is from
   De Smedt et al. (2002), the hydroxide-driven decay near neutral pH from Ershov and Morozov
-  (2009), both with their activation energies.
+  (2009), both with their activation energies. That k₂ was checked at 7.7 and 11 mg/L; tool water
+  has about 100 mg/L, ten times more, so there it is an extrapolation.
 - The Staehelin-Hoigné-Bühler radical mechanism (rate constants compiled by Lesko 2004, two from
   Buxton et al. 1988). I added it to see why pH, carbonate and hydrogen peroxide change the life
   of ozone so much.
@@ -135,10 +136,11 @@ two tables on the page).
 
 - **Solubility** holds up. Against nine measurements of Henry's constant since 1950 (Sander
   2023), the value I use is 0.91 times the median, and eight of the nine lie within 20 %.
-- **Half-life is the largest open question.** The rate law agrees with what tool makers quote at
+- **Half-life at tool strength is open.** The rate law agrees with what tool makers quote at
   5 to 10 mg/L (MKS data sheet; ACM, US 12,334,367; Sumco, US 7,678,200). At 90 mg/L and pH 7 it
   gives under a minute, against about 15 min quoted. With CO₂ to pH 4.5 it gives 13 min. I do not
-  know yet which is right, so stage 1 of the test plan measures exactly this.
+  know yet which is right, so stage 1 of the test plan measures exactly this. On the wafer it hardly
+  matters, in a tank it does (table below).
 - **Strip rate:** the yield fitted to two of the three published sources predicts the third
   within a factor of 1.6.
 - **Wafer maps** are where the model fails. It strips too fast on all four that I could read, and at
@@ -165,6 +167,17 @@ Missing settings (temperature everywhere, flow or spin for the last two) are ass
 `validation.py`; none of them closes the gap. On three of the four the ratio grows towards the edge, as
 if ozone ran out on the way faster than the model says. I do not know why yet.
 
+Ozone lost to decay while the water waits, by the rate law and with a quoted half-life:
+
+| Where the water waits | Machine: 101 mg/L, pH 4.5, 30 °C | The same without CO₂, pH 7 | Test rig: 45 mg/L, pH 5.6, 25 °C | Half-life of 12 min, quoted by MKS for pH 7 and 30 °C |
+|---|---|---|---|---|
+| Half-life (min) | 6.9 | 0.43 | 7.5 | 12 |
+| Film on the wafer, 0.09 s (machine) | 0.02 % | 0.3 % | 0.02 % | 0.01 % |
+| Film on the wafer, 0.23 s (rig) | 0.06 % | 0.9 % | 0.05 % | 0.02 % |
+| Supply line, 0.38 s (machine) | 0.09 % | 1.4 % | 0.08 % | 0.04 % |
+| Supply line, 5.7 s (rig) | 1.3 % | 18 % | 1.2 % | 0.5 % |
+| A tank, 60 s (an example) | 13 % | 70 % | 12 % | 5.6 % |
+
 Going back to every source also caught mistakes of my own. The Dussault calibration point was
 wrong (it is a negative resist, with megasonics), and two rate constants of the radical mechanism
 were above the values of Buxton et al. (1988). With their values the half-life at pH 7 falls from
@@ -173,8 +186,8 @@ each one is used for.
 
 ## What if the resist reacts slowly?
 
-The model lets ozone react the moment it reaches the resist. That fits the published strip rates at
-room temperature, but a reaction that takes time fits them just as well. At the resist two steps
+The model lets ozone react the moment it reaches the resist. That fits the three published mean strip
+rates at room temperature, but a reaction that takes time fits them just as well. At the resist two steps
 follow each other, and both pass on the same ozone:
 
 k_L (c_bulk − c_s) = k_s c_s, and Da = k_s / k_L
@@ -276,7 +289,7 @@ python3 -m dio3                                         # the default room-tempe
 python3 -m dio3 --t 70 --rpm 1200 --flow 0.5 --ambient "process gas"
 python3 -m dio3 --reaction slow                         # the slow reaction, an example
 python3 -m dio3 --help
-python3 -m pytest -q                                    # 50 checks
+python3 -m pytest -q                                    # 54 checks
 python3 examples/process_window.py                      # process_window.png
 ```
 
@@ -303,11 +316,11 @@ To rebuild the page and its figures:
 
 ```
 python3 make_data.py          # checks.json, mechanism.json
-python3 validation.py         # validation.json, validation.svg (Figure 7), wafer_maps.svg (Figure 18)
 python3 rig.py                # rig.svg (Figure 8)
 python3 machine_pid.py        # machine_pid.svg (Figure 13)
 python3 machine.py            # machine.json, machine_space.svg (Figure 14); takes 2 to 3 min
-python3 reaction.py           # reaction.json, reaction.svg (Figure 17)
+python3 validation.py         # after machine.py: validation.json, validation.svg (Figure 7), wafer_maps.svg (Figure 18)
+python3 reaction.py           # after machine.py: reaction.json, reaction.svg (Figure 17)
 python3 build.py              # index.html
 ```
 
@@ -344,7 +357,8 @@ python3 cad/module_section.py # Figure 16, Section B-B through the process modul
 The tests also check that the ozone used over a strip is the resist removed divided by the yield,
 that a second ring of nozzles conserves ozone, that a bare wafer takes no ozone, that the film obeys
 the two steps at the resist, and that the open tool and the machine go through the same search. The
-constant of the Levich equation is checked by solving the flow over a spinning disc. Water density and
+constant of the Levich equation is checked by solving the flow over a spinning disc, and the decay
+losses by integrating the rate law step by step. Water density and
 viscosity are checked against the CRC Handbook, the ozone diffusivity against the Stokes-Einstein
 relation, and the browser version against the Python package
 (`python3 -m tests.golden && node crosscheck.js`; they agree to about 10⁻¹⁵).
@@ -369,7 +383,7 @@ the Resist box on the page fit the yield to them.
 | File | Contents |
 |---|---|
 | `dio3/` | The Python package: `properties.py` (water and ozone), `decomposition.py` (rate law), `mechanism.py` (radical chain), `carbonate.py` (pH and resistivity with CO₂), `supply.py`, `film.py` (film flow and transport), `resist.py` (yield, transport and reaction in series), `process.py`, `strip.py` (the strip over time and its ozone balance), `calibration.py`, and the command line in `__main__.py` |
-| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`, `test_reaction.py`, `test_wafer_maps.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
+| `tests/` | The checks (`test_model.py`, `test_machine.py`, `test_strip.py`, `test_reaction.py`, `test_wafer_maps.py`, `test_decay.py`) and the cases for the browser cross-check (`golden.py`, `golden.json`, `golden_functions.json`) |
 | `examples/process_window.py` | The process window with Matplotlib |
 | `model.js` | The browser version of the model |
 | `template.html` | The page around it: text, figures and form |
@@ -397,8 +411,9 @@ What the model does not do, so nobody has to find out the hard way:
 - Water and wafer are at one temperature; a heated wafer under cooler water is not modelled.
 - The nozzle is fixed at the centre; swinging nozzles, sprays and immersion are not modelled.
 - The decay law covers pH 2 to 8 and about 10 to 70 °C; organic acids from the resist, which can
-  scavenge radicals, are ignored. At the 80 to 100 mg/L used in tools it gives much shorter
-  half-lives at pH 7 than tool makers quote (Figure 7b).
+  scavenge radicals, are ignored. It was checked at 7.7 and 11 mg/L. At the 80 to 100 mg/L used in
+  tools it is an extrapolation and gives much shorter half-lives at pH 7 than tool makers quote
+  (Figure 7b).
 - One calibrated yield describes the resist; implanted or hard-baked resists strip differently.
 - The reaction at the resist is taken as instant. A slower one fits the published rates as well and
   would move the best temperature; nobody has measured its rate constant yet.

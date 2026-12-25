@@ -79,7 +79,7 @@ One comparison explains why so much ozone leaves at the edge. Diffusing across 2
 
 ## The governing equations and how they are solved
 
-The model solves one partial differential equation: ozone in the spinning film, carried outward by the flow, diffusing across the film and decaying everywhere. It is solved between two boundary conditions: the resist takes up every molecule that arrives, and the film surface stays in balance with the gas above. Everything else, from the supply and the gas to the use per wafer, is algebra around that equation. The code is the Python package `dio3` (about 1130 lines), with a JavaScript copy for the web page that is checked against it.
+The model solves one partial differential equation: ozone in the spinning film, carried outward by the flow, diffusing across the film and decaying everywhere. It is solved between two boundary conditions: the resist takes up every molecule that arrives, and the film surface stays in balance with the gas above. Everything else, from the supply and the gas to the use per wafer, is algebra around that equation. The code is the Python package `dio3` (about 1150 lines), with a JavaScript copy for the web page that is checked against it.
 
 ### 1. The generator gas: ideal gas law
 
@@ -118,6 +118,21 @@ c(t) = \frac{k_1 c_0\, e^{-k_1 t}}{k_1 + k_2 c_0 \left(1 - e^{-k_1 t}\right)}, \
 ```
 
 Worked example at pH 4.5 and 30 °C: k₁ = 8.4 × 10⁻⁵ s⁻¹ and k₂ = 1.09 × 10⁻³ m³ mol⁻¹ s⁻¹. The half-life at 101 mg/L is 6.9 min. The line holds 12.6 mL, which 2 L/min passes in 0.38 s, so 0.09 % of the ozone is lost there.
+
+**The range of k₂.** The law is used here far above the ozone level at which it was checked. Ershov and Morozov started their runs at 0.3 to 0.8 mmol/L (14 to 38 mg/L). They compared the result with half-lives of other authors at 7.7 and 11 mg/L and pH 6.9 to 7.0: 14 and 10 min, where this law gives 16 and 12 min. The machine's water has 101 mg/L, about ten times the checked level. In a second-order law the half-life shrinks in proportion to the ozone, so an error in the order grows with it. No measurement at tool strength was found to replace k₂, so it is kept as published, and the test plan measures it.
+
+What the open question means depends on how long the water waits. The table gives the share of the ozone that decays, by the law and with the half-life of 12 min that MKS quotes for pH 7 and 30 °C:
+
+| Where the water waits | Machine: 101 mg/L, pH 4.5, 30 °C | The same without CO₂, pH 7 | Open process: 45 mg/L, pH 5.6, 25 °C | Quoted half-life |
+| --- | --- | --- | --- | --- |
+| Half-life | 6.9 min | 0.43 min | 7.5 min | 12 min |
+| Film on the wafer, 0.09 s (machine) | 0.02 % | 0.3 % | 0.02 % | 0.01 % |
+| Film on the wafer, 0.23 s (open process) | 0.06 % | 0.9 % | 0.05 % | 0.02 % |
+| Supply line, 0.38 s (machine) | 0.09 % | 1.4 % | 0.08 % | 0.04 % |
+| Supply line, 5.7 s (open process) | 1.3 % | 18 % | 1.2 % | 0.5 % |
+| A tank, 60 s (an example; neither has one) | 13 % | 70 % | 12 % | 5.6 % |
+
+The loss is 1 − c(t)/c₀ from the equation above. On the wafer and in a short line decay takes little whichever half-life is right. In a tank, a long line or a loop that sends the water round again, it decides how much ozone is left. That is why the machine has a short line, no tank and CO₂ in the water.
 
 ### 4. Supersaturation at the nozzle
 
@@ -274,7 +289,7 @@ with D the diffusivity of ozone and ν the kinematic viscosity of water (both m�
 - **The centre.** Inside 10 mm the jet lands and inertia matters, so that zone is not modelled.
 - **The gas.** The gas above the film is taken as uniform at one ozone content, with no resistance on the gas side and no bubbles.
 - **The resist.** Its chemistry is reduced to one yield and, if wanted, one rate constant, which must be measured for each resist. A hardened crust is not modelled.
-- **Decay at high concentration.** At 100 mg/L the rate law is the main open question (section 5).
+- **Decay at high concentration.** At 100 mg/L the rate law is an extrapolation (section 3 of the equations).
 
 ## How the model was checked
 
@@ -338,7 +353,7 @@ This is where the model fails. The University of Tsukuba and Ibaraki Prefecture 
 
 ### Automated tests
 
-Fifty tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, that the comparison with the wafer maps can be repeated from the values read, and that the open tool and the machine go through the same search.
+Fifty-four tests run with `pytest` on every change. They cover the water properties against tables, Henry's law and the solubility ratio, the pH and resistivity of pure water, the decay law against the radical mechanism and against a step-by-step integration, the film thickness against the published correlation, and the closing of the ozone balance. They also check that a bare wafer takes up no ozone, that the ozone used over a strip is the resist removed divided by the yield, that a second ring of nozzles conserves ozone, that the strip rate moves the right way with every setting, that the film obeys the two steps at the resist, that the constant of the Levich equation comes out of the flow over a spinning disc, that the comparison with the wafer maps can be repeated from the values read, and that the open tool and the machine go through the same search.
 
 ### What this means
 
@@ -649,13 +664,13 @@ The most promising idea in the model is to send the fresh generator gas over the
 
 ## Risks and open questions
 
-The biggest open question is how fast ozone decays at 100 mg/L; the biggest engineering risks are bubbles from the supersaturated water and a film that may break up at the edge. Each has a test on the rig or a fall-back.
+The biggest open question is why the model strips faster than the published wafer maps; the next is how fast ozone decays at 100 mg/L. The biggest engineering risks are bubbles from the supersaturated water and a film that may break up at the edge. Each has a test on the rig or a fall-back.
 
 | Risk | What could happen | How it is tested or handled |
 | --- | --- | --- |
 | Bubbles (S = 1.73 at the nozzle) | Bubbles at the nozzle or in the film give an uneven strip or defects | The limit is S ≤ 2. Stage 1 measures the loss from nozzle to drain, with a bubble trap watched. S can be lowered with a warmer contactor or less gas |
 | Film break-up (27 µm at the edge) | Rivulets on a water-repelling resist leave dry patches | Stage 2 with the film sensor finds the real limit. Fall-back: a lower speed or a little more flow |
-| Decay at 100 mg/L | The model decays faster than the quoted half-lives: 0.8 min against about 15 min at 90 mg/L and pH 7 | Stage 1, stop-flow cell at pH 4, 5.6 and 7 and 20 to 60 °C. A slower real decay would only help |
+| Decay at 100 mg/L | The model decays faster than the quoted half-lives: 0.8 min against about 15 min at 90 mg/L and pH 7 | Stage 1, stop-flow cell at pH 4, 5.6 and 7 and 20 to 60 °C. On the wafer decay takes under 1 % either way; in a tank it decides |
 | The strip is slower than the model | On published wafer maps the model is too fast by 1.3 to 6.4 times, most of all near the edge | Coupons first, then stages 2 and 3 on 200 mm; if the mean misses by more than 20 % without new fitting, the model is repaired before the design goes on |
 | Transfer across a wavy film | Waves bring more ozone to the resist and lose more to the gas | Stages 2 and 3 |
 | Yield depends on the resist | i-line resists strip faster than KrF, and ArF slowest (Abe et al. 2003) | Calibrate on the customer's resist in stage 3 |

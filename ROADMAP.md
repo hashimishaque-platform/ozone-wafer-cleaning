@@ -28,8 +28,10 @@ its own test.
       of the model and is the worst. Not checked yet: the maps of Kobayashi and Abe (2013, J-STAGE
       kikaib.79.1900) and Arai et al. (2016, jjmf.30.288), because the papers could not be opened to read
       their figures.
-- [ ] Decay. State at which ozone level the rate law was checked, and list the losses in the line, a
-      tank and the film.
+- [x] Decay (25 December 2026). k₂ is kept as published. Its authors checked it at 7.7 and 11 mg/L and
+      fitted runs of 14 to 38 mg/L; tool water has about 100 mg/L, ten times the checked level. A table
+      gives the losses: under 1 % on the wafer whichever half-life is right, 0.1 to 18 % in the line, 6 to
+      70 % in a tank that holds the water for a minute.
 - [ ] Order of the work. This list in the order desk work, coupons, the branch they point to, a
       200 mm rig, particles, the full sequence, industrialisation, with pass marks and stop rules.
 
@@ -37,7 +39,7 @@ its own test.
 
 - [ ] The decay at 50 to 150 mg/L. The rate law gives much shorter half-lives there than tool
       makers quote (Figure 7b); stage 1 of the test plan measures them, and k₂ is refitted if
-      needed. This is the largest open question.
+      needed.
 - [x] A 3D model of the process module in the browser, with the strip stepped in time
       (`simulation/`).
 - [ ] The second ring of nozzles and the cover gas of the closed-loop machine in the browser

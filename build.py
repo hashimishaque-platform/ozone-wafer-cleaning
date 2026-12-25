@@ -122,7 +122,7 @@ def build(home, full):
     page = page.replace('/*CHECKS*/', json.dumps(checks, ensure_ascii=False))
     page = page.replace('/*MECH*/', json.dumps(mech))
     valid = json.loads((here / 'validation.json').read_text(encoding='utf-8'))
-    page = page.replace('/*VALID*/', json.dumps({k: valid[k] for k in ('inputs', 'wafer_maps')}, ensure_ascii=False))
+    page = page.replace('/*VALID*/', json.dumps({k: valid[k] for k in ('inputs', 'wafer_maps', 'decay_losses')}, ensure_ascii=False))
     machine = json.loads((here / 'machine.json').read_text(encoding='utf-8'))
     machine.pop('search', None)
     page = page.replace('/*MACHINE*/', json.dumps(machine, ensure_ascii=False))

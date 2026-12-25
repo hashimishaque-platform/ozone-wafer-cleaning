@@ -13,6 +13,17 @@ for pH 1 to 8 with log10 k = -2.66 + 0.49 pH at 19 degC above about pH 3, and an
 energy of 76.0 +- 8.3 kJ/mol. k is taken in L/(mol s). The pH exponent 0.49 is close to the
 0.55 power of [OH-] of Gurol and Singer (1982), Environ. Sci. Technol. 16, 377.
 
+Range of k2. It is used here far above the ozone level at which it was checked. Ershov and Morozov
+started their runs at 0.3 to 0.8 mmol/L (14 to 38 mg/L) and compared the result with half-lives of
+other authors at 7.7 and 11 mg/L and pH 6.9 to 7.0 (14 and 10 min; this law gives 16.4 and 11.7 min
+at pH 7 and 19 degC). The water of a tool holds about 100 mg/L, about ten times the checked level
+and about three times the highest level of the runs. A second-order law makes the half-life shrink
+in proportion to the ozone, so any error in the order grows with it: at 90 mg/L and pH 7 the law
+gives under a minute, while tool makers quote about 15 min (validation.py). k2 is kept as published,
+because no measurement at tool strength was found to replace it. What the open question means
+depends on how long the water waits: loss() is small in the supply line and on the wafer, where the
+water stays for less than a second to a few seconds, and large in a tank (table in validation.py).
+
 Concentrations are in mol/m3 and times in seconds.
 """
 import math
@@ -25,6 +36,8 @@ EA_ACID = 39.6e3               # J/mol
 T_BASE_REF = 292.15            # 19 degC, Ershov and Morozov
 EA_BASE = 76.0e3               # J/mol
 PH_RANGE = (2.0, 8.0)          # range the two sources cover between them
+K2_RUNS_MMOL_L = (0.3, 0.8)    # ozone at the start of the runs behind k2 (Ershov and Morozov 2009)
+K2_CHECKED_MG_L = (7.7, 11.0)  # ozone in the runs of other authors that they checked it against, pH 6.9 to 7.0
 
 
 def k1(T):
@@ -51,6 +64,11 @@ def concentration_after(c0, t, pH, T):
         return c0
     e = math.exp(-a * t)
     return a * c0 * e / (a + b * c0 * (1.0 - e))
+
+
+def loss(c0, t, pH, T):
+    """Share of the ozone that decays while water with c0 waits for the time t."""
+    return 1.0 - concentration_after(c0, t, pH, T) / c0
 
 
 def half_life(c0, pH, T):

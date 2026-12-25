@@ -1371,6 +1371,105 @@
    }
   }
  ],
+ "decay_losses": {
+  "waters": [
+   {
+    "name": "Machine",
+    "ozone_mg_L": 100.75670150849584,
+    "pH": 4.5,
+    "T_C": 30.0,
+    "half_life_min": 6.894198980290046
+   },
+   {
+    "name": "Machine without CO₂",
+    "ozone_mg_L": 100.75670150849584,
+    "pH": 7.0,
+    "T_C": 30.0,
+    "half_life_min": 0.4318391879088371
+   },
+   {
+    "name": "Test rig",
+    "ozone_mg_L": 44.85867903340975,
+    "pH": 5.6,
+    "T_C": 25.0,
+    "half_life_min": 7.4893061686055065
+   }
+  ],
+  "quoted_half_life_min": 12.0,
+  "rows": [
+   {
+    "place": "Film on the wafer, machine",
+    "seconds": 0.08566369833506601,
+    "loss": [
+     0.00020346437975948817,
+     0.003291692408722957,
+     0.00018784260488702298
+    ],
+    "loss_quoted": 8.24654203420705e-05
+   },
+   {
+    "place": "Film on the wafer, test rig",
+    "seconds": 0.2336741756468288,
+    "loss": [
+     0.0005548203026185528,
+     0.00892838300888732,
+     0.0005122348824313505
+    ],
+    "loss_quoted": 0.00022493385972310875
+   },
+   {
+    "place": "Supply line of the machine, 1 m of 4 mm",
+    "seconds": 0.37699111843077515,
+    "loss": [
+     0.0008948033583368042,
+     0.014325972301695411,
+     0.0008261428403760762
+    ],
+    "loss_quoted": 0.0003628651635565472
+   },
+   {
+    "place": "Supply line of the test rig, 5 m of 6 mm",
+    "seconds": 5.654866776461627,
+    "loss": [
+     0.013258896742726622,
+     0.17902324884356324,
+     0.01225252042669911
+    ],
+    "loss_quoted": 0.0054291737007579055
+   },
+   {
+    "place": "A tank that holds the water for a minute",
+    "seconds": 60.0,
+    "loss": [
+     0.12503157688317434,
+     0.6987049071560864,
+     0.11648884060227271
+    ],
+    "loss_quoted": 0.05612568731830647
+   }
+  ],
+  "checked_mg_L": [
+   7.7,
+   11.0
+  ],
+  "runs_mg_L": [
+   14.3994,
+   38.3984
+  ],
+  "checked": [
+   {
+    "mg_L": 7.7,
+    "reported_min": 14.0,
+    "law_min": 16.43038007230474
+   },
+   {
+    "mg_L": 11.0,
+    "reported_min": 10.0,
+    "law_min": 11.74305272679182
+   }
+  ],
+  "times_checked": 10.776117808395277
+ },
  "inputs": [
   {
    "item": "Ozone solubility (Henry's law)",
@@ -1405,7 +1504,7 @@
    "value": "log k = −2.66 + 0.49 pH at 19 °C, 76 kJ/mol",
    "source": "Ershov and Morozov (2009)",
    "checked": "Half-lives quoted by MKS (data sheet), ACM (US 12,334,367) and Sumco (US 7,678,200)",
-   "result": "agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives 0.8 min against about 15 min. With CO₂ to pH 4.5 the model gives 13 min. The model's half-life falls 7.5 times from 15 to 35 °C, the quoted values 3.8 times. Open question; stage 1 of the test plan measures it."
+   "result": "checked by its authors at 7.7 and 11 mg/L, used here at about 100. Agrees at 5 to 10 mg/L; at 90 mg/L and pH 7 the model gives 0.8 min against about 15 min. With CO₂ to pH 4.5 the model gives 13 min. The model's half-life falls 7.5 times from 15 to 35 °C, the quoted values 3.8 times. Open question; stage 1 of the test plan measures it."
   },
   {
    "item": "Radical mechanism",

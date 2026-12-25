@@ -239,6 +239,24 @@ The program uses
 with k₁ from De Smedt et al. and k₂ and its activation energy of 76 kJ/mol from Ershov and Morozov
 (2009). The two sources together cover pH 2 to 8.
 </p>
+<p>
+<b>k₂ is used far above the ozone level at which it was checked.</b> Its authors started their runs at 0.3 to 0.8
+mmol/L (14 to 38 mg/L) and compared the result with other work at 7.7 and 11 mg/L. The water of the machine below holds
+101 mg/L, about ten times the checked level. In a second-order law the half-life shrinks in proportion to the ozone, so
+an error in the order grows with it, and Figure 7b shows such a gap: at 90 mg/L and pH 7 tool makers quote about 15 min
+and the law gives under one. No measurement at that strength was found to replace k₂, so it is kept as published. What
+the gap means depends on how long the water waits:
+</p>
+</div>
+<div class="scroll"><table class="data" id="decay-table" aria-label="Ozone lost to decay in the line, a tank and the film"></table></div>
+<p class="caption text">Share of the ozone that decays while the water waits. The last column takes the half-life that MKS
+quotes for pH 7 and 30 °C. The tank is an example; neither the rig nor the machine has one.</p>
+<div class="text">
+<p>
+On the wafer and in a short line the water waits for less than a second, so decay takes little whichever half-life is
+right. In a tank, in a long line or in a loop that sends the water round again, it decides how much ozone is left. That
+is the reason for the short line and for the CO₂ in the machine.
+</p>
 <h3>The radical chain</h3>
 <p>
 Figure 6 compares this rate law with the Staehelin-Hoigné-Bühler mechanism (Staehelin and Hoigné
@@ -402,7 +420,8 @@ gives a little too much ozone in cold water and too little in hot water.</li>
 rate law gives these values for 5 mg/L, or for 90 mg/L when CO₂ brings the water to pH 4.5; at
 90 mg/L and pH 7 it gives under a minute. Dissolvers add CO₂ (MKS uses it as a dopant), which fits,
 but the quoted values do not state their concentration, and the rate law also shortens faster with
-temperature than they do. This is the largest open question; stage 1 of the test plan measures it.</li>
+temperature than they do. Which is right is open; stage 1 of the test plan measures it. The table in the
+<a href="#chemistry">chemistry</a> section shows where it matters.</li>
 <li><b>Strip rate (c).</b> The yield is fitted to two of the three sources and the third is
 predicted: each comes out within a factor of 1.6.</li>
 <li><b>Strip rate across the wafer.</b> This is where the model fails: on four published wafer maps it strips
@@ -975,8 +994,8 @@ with resist has to be measured before anything is built on these numbers.
 and the zone under the nozzle (r &lt; 10 mm) is not modelled.</li>
 <li>Water and wafer are at one temperature; a heated wafer under cooler water is not modelled.</li>
 <li>The nozzle is fixed at the centre; swinging nozzles, sprays and immersion are not modelled.</li>
-<li>The decay law covers pH 2 to 8 and about 10 to 70 °C; organic acids from the resist, which
-can scavenge radicals, are ignored.</li>
+<li>The decay law covers pH 2 to 8 and about 10 to 70 °C, and was checked at 7.7 and 11 mg/L; at tool strength it
+is an extrapolation. Organic acids from the resist, which can scavenge radicals, are ignored.</li>
 <li>One calibrated yield describes the resist; implanted or hard-baked resists strip differently.</li>
 <li>The reaction at the resist is taken as instant. A slower one fits the published rates as well and would
 move the best temperature (Figure 17); its rate constant has not been measured.</li>
@@ -1328,6 +1347,8 @@ function showResults(r, p) {
   if (s.supersaturation > 1.02) notes.push(`<p class="warn">The water at the nozzle holds ${fmt(s.supersaturation, 2)} times the ozone it can keep at 1 atm and ${fmt(p.T - T_ZERO)} °C. It will lose ozone as bubbles or at its surface, so the real concentration on the wafer is lower than shown.</p>`);
   if (r.inertia_mid > 0.5) notes.push(`<p class="warn">Inertia is not small at mid-radius (ratio ${fmt(r.inertia_mid, 2)}); the real film is thicker than the simple film model, so the strip rate is overestimated.</p>`);
   if (p.T - T_ZERO > 70) notes.push('<p class="warn">Above about 70 °C the decay law is extrapolated.</p>');
+  const cn = mgL(s.c_nozzle), [, top] = VALID.decay_losses.runs_mg_L;
+  if (cn > top) notes.push(`<p>The half-life is an extrapolation: the decay law was checked at 7.7 and 11 mg/L and fitted to runs up to ${fmt(top, 2)} mg/L, and this water holds ${fmt(cn, 3)} mg/L.</p>`);
   if (r.exhaust_ppm > 0.1) notes.push(`<p>The exhaust carries ${fmt(r.exhaust_ppm, 2)} ppm of ozone, ${fmt(r.exhaust_ppm / 0.1, 2)} times the OSHA workplace limit of 0.1 ppm; it must go through an ozone destruct unit.</p>`);
   $('notes').innerHTML = notes.join('');
 }
@@ -1685,6 +1706,16 @@ function showReaction() {
   $('coupon-slow').textContent = REACTION.slow.coupon_2000_over_100_rpm.toFixed(1);
 }
 
+// ---------------------------------------------------------------- what decay takes in the line, a tank and the film
+function showDecay() {
+  const d = VALID.decay_losses, pct = (x) => (x < 0.0005 ? fmt(100 * x, 1) : fmt(100 * x, 2)) + ' %';
+  $('decay-table').innerHTML = '<tr><th class="l">Where the water waits</th><th>For (s)</th>' +
+    d.waters.map((w) => `<th>${w.name}: ${fmt(w.ozone_mg_L, 3)} mg/L, pH ${fmt(w.pH, 2)}, ${fmt(w.T_C)} °C</th>`).join('') +
+    `<th>Quoted half-life, ${fmt(d.quoted_half_life_min)} min</th></tr>` +
+    `<tr><td>Half-life (min)</td><td></td>${d.waters.map((w) => `<td>${fmt(w.half_life_min, 2)}</td>`).join('')}<td>${fmt(d.quoted_half_life_min)}</td></tr>` +
+    d.rows.map((r) => `<tr><td>${r.place}</td><td>${fmt(r.seconds, 2)}</td>${r.loss.map((x) => `<td>${pct(x)}</td>`).join('')}<td>${pct(r.loss_quoted)}</td></tr>`).join('');
+}
+
 // ---------------------------------------------------------------- published wafer maps
 function showMaps() {
   const maps = VALID.wafer_maps, one = (x) => x.toFixed(1), nm = (x) => (x === null ? '' : fmt(x, 3));
@@ -1770,6 +1801,7 @@ function init() {
   showMachine();
   showReaction();
   showMaps();
+  showDecay();
   compute();
 }
 init();
