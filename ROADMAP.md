@@ -8,8 +8,10 @@ package in step.
 A technical review of the model and of what this repository claims. One step at a time, each with
 its own test.
 
-- [ ] Fair comparison. An open tool gets the supply, the recovery units and the search of the
-      closed-loop machine, on 300 and 200 mm wafers.
+- [x] Fair comparison (25 December 2026). An open tool gets the supply, the recovery units and the
+      search of the closed-loop machine, on 300 and 200 mm wafers. The lid makes the strip about 8 %
+      faster on 300 mm and no faster on 200 mm. The difference in exhaust is the rate that was put
+      in, 100 or 10 m³/h, and not a result.
 - [ ] Ozone balance. Stop counting ozone after the resist has cleared, so that the ozone used is the
       resist removed divided by the yield, and quote one strip time: 2.28 min (steady model) or
       1.90 min (stepped in time). At equal settings the lid is worth 8 % in the first and 3 % in the
