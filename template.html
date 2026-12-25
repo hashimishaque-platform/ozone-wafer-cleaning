@@ -78,7 +78,7 @@ fast the resist strips across the wafer, where the ozone goes, and how temperatu
 flow, pH and the gas above the film change the result. Choose an example or enter your own
 values and press Compute. Later sections check the model against published measurements, design
 a test rig to test it on real wafers, with its mechanical drawings, and design a closed-loop machine
-that uses less water, ozone and energy.
+and compare it with an open tool on equal terms.
 </p>
 <p class="text">
 <b>About the data.</b> This is a theoretical model built from published equations and data,
@@ -690,7 +690,9 @@ The test rig is built to measure; a machine for production should use what the m
 open rig at its default settings the generator makes 3.2 g of ozone per wafer and 3 % of it ends up
 in the resist: 83 % of the generator gas leaves the contactor undissolved, and of the ozone that does
 dissolve, more than a third escapes into the air above the film. The design below closes these
-losses with four loops and takes its operating point from the model.
+losses with four loops and takes its operating point from the model. What the closed cover itself is
+worth is a separate question: against an open tool with the same supply, the same recovery of heat and
+oxygen and the same search, it makes the strip about 8 % faster on a 300 mm wafer and no faster on 200 mm.
 </p>
 <ul>
 <li><b>Ozone cascade.</b> The off-gas of the contactor still carries most of the ozone. Instead of going
@@ -717,19 +719,37 @@ the loops. AIT-505 (ozone and CO₂ in the cover gas) and AIT-606 (ozone in the 
 strip; AIT-607 decides between reclaim and drain.</p>
 
 <h3>Operating point and use per wafer</h3>
-<p class="text">The strip of 1 µm of resist on a 300 mm wafer until the slowest point is clear, plus a rinse of
-30 s. For single-wafer SPM only the chemicals are given (ACM Research). The assumptions are listed at the end of
-this section.</p>
+<p class="text">The strip of 1 µm of resist until the slowest point is clear, plus a rinse of 30 s. The open tool
+has the supply and the recovery units of the machine, and its operating point comes from the same search over 1800
+settings; only the gas over the film and the exhaust rate differ. The exhaust rates are inputs, 100 m³/h for an open
+chamber and 10 m³/h for the closed one, so the difference in exhaust air is an assumption and not a result. For
+single-wafer SPM only the chemicals are given (ACM Research). The assumptions are listed at the end of this
+section.</p>
 <div class="scroll"><table class="data" id="machine-point" aria-label="Operating point of the machine"></table></div>
 <div class="scroll"><table class="data" id="machine-footprint" aria-label="Use per wafer"></table></div>
+<h3>The cover on two wafer sizes</h3>
+<div class="scroll"><table class="data" id="machine-wafers" aria-label="Open tool and machine on 300 and 200 mm wafers"></table></div>
+<div class="text">
+<p>
+On both sizes the cover keeps ozone in the water, but only the larger wafer has a use for it. Ozone leaves the film
+at the top, and that loss needs time to reach the resist. On a 300 mm wafer it gets there before the water leaves:
+at the edge, where the slowest point sets the time to clear, the strip rate is 8 % higher with the cover. At 100 mm
+from the centre the difference is 0.2 %, and a 200 mm wafer ends there. All of this is for a smooth film. Waves would
+stir it; the last row doubles the effective diffusivity of ozone in the film at the same settings, as an example and
+not a measurement.
+The larger wafer then strips more slowly, because the water runs out of ozone before the edge, and the cover matters
+more.
+</p>
+</div>
 <h3>Where the gain comes from</h3>
 <div class="scroll"><table class="data" id="machine-steps" aria-label="Gain step by step"></table></div>
 <div class="text">
 <p>
 Most of the gain comes from the supply and the operating point: cold water with CO₂ at about 100 mg/L
-that reaches the wafer within a second, and a thinner film from the faster spin. The cover with the
-off-gas shortens the strip by a further 8 %; it is also what makes the small exhaust and the oxygen loop
-possible. The generator runs at 1 NL/min, not 3: that takes 9 % longer but makes 64 % less ozone.
+that reaches the wafer within a second, and a thinner film from the faster spin. None of that needs a
+cover, and neither do the units that recover heat and oxygen. The cover with the off-gas then shortens
+the strip by 8 %. The last fall in exhaust air is not a result of the model: the rate itself is set to 10
+instead of 100 m³/h. The generator runs at 1 NL/min, not 3: that takes 9 % longer but makes 64 % less ozone.
 Two ideas were tried in the model and dropped. Megasonics make the slowest point slower here: they
 speed the uptake near the centre, which leaves less ozone for the edge. Dussault et al. also saw a
 lower rate with more megasonic power, though in a different set-up. A second ring of nozzles at 50 mm
@@ -744,7 +764,8 @@ third (last row).
 4.5 or 5.6, generator gas 1 to 3 NL/min, flow 0.5 to 2 L/min, 25 to 50 °C and 300 to 1600 rpm. Settings are ruled
 out when the water at the nozzle is more than twice saturated, the film at the edge is thinner than 20 µm, the
 cover gas loses more than 30 % of its ozone, or inertia is not small. The red dot is the point chosen: within
-15 % of the fastest, with the least ozone.</p>
+15 % of the fastest, with the least ozone. The red circle is the open tool after the same search, with the same
+settings, limits and rule but room air over the film. Both are for a 300 mm wafer.</p>
 
 <h3>The process module</h3>
 <div class="text">
@@ -864,7 +885,8 @@ but not modelled.</li>
 <li>The decay law at the 80 to 100 mg/L used in tools gives much shorter half-lives at pH 7 than tool makers
 quote (Figure 7b).</li>
 <li>The closed-loop machine is a design. Its numbers come from the model and from the assumptions listed with
-it; nothing of it has been built or tested. The second ring of nozzles is in the Python package only.</li>
+it; nothing of it has been built or tested. The exhaust rates are set by hand, not calculated. The second ring of
+nozzles is in the Python package only.</li>
 </ul>
 
 <h2 id="references">References</h2>
@@ -1446,39 +1468,49 @@ function showInputs() {
   $('inputs-table').innerHTML = html;
 }
 function showMachine() {
-  const m = MACHINE, st = m.machine.settings, mf = m.machine.footprint, rf = m.rig.footprint;
+  const m = MACHINE, mf = m.machine.footprint, of = m.open_tool.footprint, rf = m.rig.footprint;
   const change = (a, b) => { if (!(b > 0)) return ''; const c = Math.round((a / b - 1) * 100); return (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c) + ' %'; };
-  const point = [
-    ['Generator gas', `${fmt(st.gas_g_per_Nm3)} g/Nm³ at ${fmt(st.gas_flow_Nlpm)} NL/min, with CO₂`],
-    ['Contactor', `${fmt(st.T_contactor_C)} °C at 1 atm; CO₂ to pH ${fmt(st.pH, 2)}`],
-    ['Ozone at the nozzle', `${fmt(mf.c_nozzle_mg_L, 3)} mg/L, ${fmt(mf.supersaturation, 2)} times saturated at 1 atm`],
-    ['Process', `${fmt(st.T_C)} °C, ${fmt(st.rpm)} rpm, ${fmt(st.flow_lpm)} L/min`],
-    ['Cover gas', `${fmt(st.cover_gas_ozone_vol_pct, 2)} % ozone by volume, in a 3 mm gap`],
-    ['Film at the edge of the wafer', `${fmt(st.h_edge_um, 2)} µm`],
-    ['Mean strip rate; non-uniformity', `${fmt(mf.strip_mean_nm_min, 3)} nm/min; ${fmt(mf.nonuniformity * 100, 2)} %`],
-  ];
-  $('machine-point').innerHTML = '<tr><th class="l">Operating point</th><th class="l">Value</th></tr>' +
-    point.map((x) => `<tr><td>${x[0]}</td><td class="l">${x[1]}</td></tr>`).join('');
+  const process = (t) => `${fmt(t.settings.T_C)} °C, ${fmt(t.settings.rpm)} rpm, ${fmt(t.settings.flow_lpm)} L/min`;
+  const compare = (rows, tools, cls) => rows.map(([label, cell]) => `<tr><td>${label}</td>` +
+    tools.map((t) => `<td${cls}>${cell(t)}</td>`).join('') + '</tr>').join('');
+  $('machine-point').innerHTML = '<tr><th class="l">Operating point, 300 mm wafer</th><th class="l">Open tool, same search</th><th class="l">Closed-loop machine</th></tr>' + compare([
+    ['Generator gas', (t) => `${fmt(t.settings.gas_g_per_Nm3)} g/Nm³ at ${fmt(t.settings.gas_flow_Nlpm)} NL/min, with CO₂`],
+    ['Contactor', (t) => `${fmt(t.settings.T_contactor_C)} °C at 1 atm; CO₂ to pH ${fmt(t.settings.pH, 2)}`],
+    ['Ozone at the nozzle', (t) => `${fmt(t.footprint.c_nozzle_mg_L, 3)} mg/L, ${fmt(t.footprint.supersaturation, 2)} times saturated at 1 atm`],
+    ['Process', process],
+    ['Gas over the film', (t) => t.settings.cover_gas_ozone_vol_pct > 0 ? `${fmt(t.settings.cover_gas_ozone_vol_pct, 2)} % ozone by volume, in a 3 mm gap` : 'room air'],
+    ['Film at the edge of the wafer', (t) => `${fmt(t.settings.h_edge_um, 2)} µm`],
+    ['Mean strip rate; non-uniformity', (t) => `${fmt(t.footprint.strip_mean_nm_min, 3)} nm/min; ${fmt(t.footprint.nonuniformity * 100, 2)} %`],
+    ['Exhaust rate, an input', (t) => `${fmt(t.settings.exhaust_m3h)} m³/h`],
+  ], [m.open_tool, m.machine], ' class="l"');
+  $('machine-wafers').innerHTML = '<tr><th class="l">Per wafer</th><th>Open tool, 300 mm</th><th>Machine, 300 mm</th><th>Open tool, 200 mm</th><th>Machine, 200 mm</th></tr>' + compare([
+    ['Operating point', process],
+    ['Time to clear (min)', (t) => fmt(t.footprint.time_to_clear_min, 3)],
+    ['Water (L)', (t) => fmt(t.footprint.water_L, 3)],
+    ['Ozone made (g)', (t) => fmt(t.footprint.ozone_g, 3)],
+    ['Dissolved ozone that escapes from the film', (t) => `${fmt(-t.budget_mol_s.gas_exchange / t.budget_mol_s.in * 100, 2)} %`],
+    ['Time to clear with twice the diffusivity in the film (min)', (t) => fmt(t.time_to_clear_mixing_x2_min, 3)],
+  ], [m.open_tool, m.machine, m.wafer_200mm.open_tool, m.wafer_200mm.machine], '');
   const e = (f, k) => f.energy_kWh[k];
   const rows = [
-    ['Time to clear (min)', rf.time_to_clear_min, mf.time_to_clear_min, ''],
-    ['Water (L)', rf.water_L, mf.water_L, ''],
-    ['Ozone made (g)', rf.ozone_g, mf.ozone_g, ''],
-    ['Oxygen bought (NL)', rf.oxygen_NL, mf.oxygen_NL, ''],
-    ['Electricity (kWh)', rf.energy_total_kWh, mf.energy_total_kWh, ''],
-    ['  of which ozone generator', e(rf, 'generator'), e(mf, 'generator'), ''],
-    ['  heating', e(rf, 'heating'), e(mf, 'heating'), ''],
-    ['  chiller', e(rf, 'chiller'), e(mf, 'chiller'), ''],
-    ['  ultrapure water', e(rf, 'ultrapure water'), e(mf, 'ultrapure water'), ''],
-    ['Exhaust air (m³)', rf.exhaust_m3, mf.exhaust_m3, ''],
+    ['Time to clear (min)', (f) => f.time_to_clear_min],
+    ['Water (L)', (f) => f.water_L],
+    ['Ozone made (g)', (f) => f.ozone_g],
+    ['Oxygen bought (NL)', (f) => f.oxygen_NL],
+    ['Electricity (kWh)', (f) => f.energy_total_kWh],
+    ['  of which ozone generator', (f) => e(f, 'generator')],
+    ['  heating', (f) => e(f, 'heating')],
+    ['  chiller', (f) => e(f, 'chiller')],
+    ['  ultrapure water', (f) => e(f, 'ultrapure water')],
+    ['Exhaust air at the set rates (m³)', (f) => f.exhaust_m3],
   ];
-  let html = '<tr><th class="l">Per wafer</th><th>Test rig, open</th><th>Closed-loop machine</th><th>Change</th><th class="l">Single-wafer SPM</th></tr>';
-  for (const [label, a, b] of rows) {
+  let html = '<tr><th class="l">Per 300 mm wafer</th><th>Test rig, default settings</th><th>Open tool, same search</th><th>Closed-loop machine</th><th>Machine against open tool</th><th class="l">Single-wafer SPM</th></tr>';
+  for (const [label, get] of rows) {
     const ind = label.startsWith('  ');
-    html += `<tr><td${ind ? ' style="padding-left:1.4em"' : ''}>${label.trim()}</td><td>${fmt(a, 3)}</td><td>${fmt(b, 3)}</td><td>${change(b, a)}</td><td class="l"></td></tr>`;
+    html += `<tr><td${ind ? ' style="padding-left:1.4em"' : ''}>${label.trim()}</td><td>${fmt(get(rf), 3)}</td><td>${fmt(get(of), 3)}</td><td>${fmt(get(mf), 3)}</td><td>${change(get(mf), get(of))}</td><td class="l"></td></tr>`;
   }
-  html += `<tr><td>Share of the ozone made that reaches the resist</td><td>${fmt(rf.ozone_used_fraction * 100, 2)} %</td><td>${fmt(mf.ozone_used_fraction * 100, 2)} %</td><td></td><td class="l"></td></tr>`;
-  html += `<tr><td>Acid and peroxide (L)</td><td>none</td><td>none</td><td></td><td class="l">${fmt(m.spm.H2O2_L, 2)} H₂O₂ and ${fmt(m.spm.H2SO4_L, 2)} H₂SO₄, at 120 °C</td></tr>`;
+  html += `<tr><td>Share of the ozone made that reaches the resist</td><td>${fmt(rf.ozone_used_fraction * 100, 2)} %</td><td>${fmt(of.ozone_used_fraction * 100, 2)} %</td><td>${fmt(mf.ozone_used_fraction * 100, 2)} %</td><td></td><td class="l"></td></tr>`;
+  html += `<tr><td>Acid and peroxide (L)</td><td>none</td><td>none</td><td>none</td><td></td><td class="l">${fmt(m.spm.H2O2_L, 2)} H₂O₂ and ${fmt(m.spm.H2SO4_L, 2)} H₂SO₄, at 120 °C</td></tr>`;
   $('machine-footprint').innerHTML = html;
   let sh = '<tr><th class="l">Change, one at a time</th><th>Time to clear (min)</th><th>Water (L)</th><th>Ozone (g)</th><th>Oxygen (NL)</th><th>Electricity (kWh)</th><th>Exhaust (m³)</th><th>Ozone to the resist</th></tr>';
   for (const r of m.steps) {
@@ -1488,7 +1520,7 @@ function showMachine() {
   $('machine-steps').innerHTML = sh;
   const names = { generator_Wh_per_g: 'Ozone generator (Wh per g)', upw_Wh_per_L: 'Ultrapure water (Wh per L)', upw_inlet_C: 'Water supplied at (°C)',
     heat_recovery: 'Heat recovered from the drain', oxygen_recovery: 'Oxygen recovered', chiller_COP: 'Chiller, heat moved per unit of power',
-    rinse_L: 'Rinse per wafer (L)', rig_exhaust_m3h: 'Exhaust of the open rig (m³/h)', machine_exhaust_m3h: 'Exhaust of the closed module (m³/h)',
+    rinse_L: 'Rinse per wafer (L)', open_exhaust_m3h: 'Exhaust of an open chamber (m³/h)', machine_exhaust_m3h: 'Exhaust of the closed module (m³/h)',
     spm_per_wafer_L: 'Single-wafer SPM per wafer (L of H₂O₂ and H₂SO₄)' };
   let ah = '<tr><th>Assumption</th><th>Value</th><th>Basis</th></tr>';
   for (const [k, v] of Object.entries(m.assumptions)) {

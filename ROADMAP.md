@@ -3,6 +3,30 @@
 Each step adds one piece, with its sources and a check, and keeps the browser page and the Python
 package in step.
 
+## Review of December 2026
+
+A technical review of the model and of what this repository claims. One step at a time, each with
+its own test.
+
+- [x] Fair comparison (25 December 2026). An open tool gets the supply, the recovery units and the
+      search of the closed-loop machine, on 300 and 200 mm wafers. The lid makes the strip about 8 %
+      faster on 300 mm and no faster on 200 mm. The difference in exhaust is the rate that was put
+      in, 100 or 10 m³/h, and not a result.
+- [ ] Ozone balance. Stop counting ozone after the resist has cleared, so that the ozone used is the
+      resist removed divided by the yield, and quote one strip time: 2.28 min (steady model) or
+      1.90 min (stepped in time). At equal settings the lid is worth 8 % in the first and 3 % in the
+      second, so the choice matters for it too.
+- [ ] Speed of the reaction. A finite rate constant at the resist with an activation energy, next to
+      the instant reaction; an example until it is measured.
+- [ ] Wafer maps. The model against published strip rates at each radius, with what differs between
+      the set-ups.
+- [ ] Decay. State at which ozone level the rate law was checked, and list the losses in the line, a
+      tank and the film.
+- [ ] Order of the work. This list in the order desk work, coupons, the branch they point to, a
+      200 mm rig, particles, the full sequence, industrialisation, with pass marks and stop rules.
+
+## Extensions
+
 - [ ] The decay at 50 to 150 mg/L. The rate law gives much shorter half-lives there than tool
       makers quote (Figure 7b); stage 1 of the test plan measures them, and k₂ is refitted if
       needed. This is the largest open question.

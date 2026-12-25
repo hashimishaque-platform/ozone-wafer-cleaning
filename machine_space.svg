@@ -1085,8 +1085,10 @@
 <text x="420.5" y="190.8" font-size="11">1 L/min</text>
 <text x="392.1" y="132.5" font-size="11">1.5 L/min</text>
 <text x="377.7" y="74.4" font-size="11">2 L/min</text>
+<circle cx="202.9" cy="222.2" r="5" fill="#ffffff" stroke="#cc0000" stroke-width="1.8"/>
+<text x="192.9" y="216.2" font-size="12" text-anchor="end" fill="#cc0000">open tool, same search</text>
 <circle cx="193.1" cy="231.1" r="6" fill="#cc0000"/>
-<text x="183.1" y="223.1" font-size="12" text-anchor="end" fill="#cc0000">chosen point</text>
+<text x="183.1" y="238.1" font-size="12" text-anchor="end" fill="#cc0000">machine</text>
 <rect x="501.5" y="42.4" width="10" height="10" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
 <text x="496.5" y="51.4" font-size="12" text-anchor="end">test rig, default settings</text>
 <text x="602" y="320" font-size="12" text-anchor="end">dark dots: settings that pass the limits; open</text>
