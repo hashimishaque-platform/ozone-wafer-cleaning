@@ -17,8 +17,11 @@ its own test.
       machine, 2.6 % for the rig. One strip time is quoted, 2.28 min: the full layer at the slowest
       point. With the clearing followed the last resist goes after 1.86 min, and the lid is then worth
       4 % at equal settings instead of 8 %.
-- [ ] Speed of the reaction. A finite rate constant at the resist with an activation energy, next to
-      the instant reaction; an example until it is measured.
+- [x] Speed of the reaction (25 December 2026). Transport and reaction in series at the resist,
+      k_L(c_bulk − c_s) = k_s c_s, with the Damköhler number k_s / k_L. A slow case stands beside the
+      instant one; its k_s is an example, and only its activation energy is published (Lee, Park and
+      Lim 2008, read in the abstract). The time to clear hardly changes, 2.28 against 2.17 min, but
+      the best temperature moves from 30 to about 43 °C and spin and lid help less.
 - [ ] Wafer maps. The model against published strip rates at each radius, with what differs between
       the set-ups.
 - [ ] Decay. State at which ozone level the rate law was checked, and list the losses in the line, a
